@@ -1,9 +1,9 @@
 # Specification State
 
-Current milestone: v0.8 stabilized
-Current state: stabilized
-Current version: v0.8
-Last updated: 2026-10-27
+Current milestone: v0.9 frozen
+Current state: frozen
+Current version: v0.9
+Last updated: 2026-12-08
 
 ## Milestone Targets
 
