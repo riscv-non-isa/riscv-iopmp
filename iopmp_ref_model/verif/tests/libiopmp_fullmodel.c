@@ -3482,6 +3482,21 @@ int main(void)
     val_u16 = 32;
     FAIL_IF(iopmp_set_prio_entry_num(&iopmp, &val_u16) != IOPMP_ERR_NOT_SUPPORTED);
     FAIL_IF(iopmp_lock_prio_entry_num(&iopmp) != IOPMP_ERR_NOT_SUPPORTED);
+    FAIL_IF(iopmp_get_prio_entry_num(&iopmp) != CFG_ENTRY_NUM);
+    END_TEST();
+
+    START_TEST("Ignore prio_entry and prio_ent_prog when non_prio_en is 0");
+    /* Both fields are don't-care then */
+    iopmp_dev.reg_file.hwcfg2.prio_entry = 8;
+    iopmp_dev.reg_file.hwcfg2.prio_ent_prog = 1;
+    FAIL_IF(iopmp_init(&iopmp, 0, cfg.srcmd_fmt, cfg.mdcfg_fmt,
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    FAIL_IF(iopmp_get_prio_entry_num(&iopmp) != CFG_ENTRY_NUM);
+    FAIL_IF(iopmp_get_support_programmable_prio_entry(&iopmp) != false);
+    entries[3].prient_flag = IOPMP_PRIENT_PRIORITY;
+    FAIL_IF(iopmp_set_entries(&iopmp, &entries[3], CFG_ENTRY_NUM - 1, 1) != IOPMP_OK);
+    entries[3].prient_flag = IOPMP_PRIENT_NON_PRIORITY;
+    FAIL_IF(iopmp_set_entries(&iopmp, &entries[3], CFG_ENTRY_NUM - 1, 1) != IOPMP_ERR_INVALID_PRIORITY);
     cfg.non_prio_en = true;
     END_TEST();
 
