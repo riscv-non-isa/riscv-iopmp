@@ -735,8 +735,8 @@ static inline bool iopmp_get_support_sps(IOPMP_t *iopmp)
  *
  * \param[in] iopmp             The IOPMP instance to be checked
  *
- * \retval 1 if HWCFG2.prio_ent_prog = 1
- * \retval 0 if HWCFG2.prio_ent_prog = 0
+ * \retval 1 if HWCFG2.non_prio_en = 1 and HWCFG2.prio_ent_prog = 1
+ * \retval 0 if HWCFG2.non_prio_en = 0 or HWCFG2.prio_ent_prog = 0
  */
 static inline bool iopmp_get_support_programmable_prio_entry(IOPMP_t *iopmp)
 {
@@ -921,7 +921,8 @@ static inline uint32_t iopmp_get_entry_num(IOPMP_t *iopmp)
  *
  * \param[in] iopmp             The IOPMP instance to be got
  *
- * \return HWCFG2.prio_entry
+ * \return HWCFG2.prio_entry if HWCFG2.non_prio_en = 1, otherwise
+ *         HWCFG1.entry_num
  */
 static inline uint16_t iopmp_get_prio_entry_num(IOPMP_t *iopmp)
 {

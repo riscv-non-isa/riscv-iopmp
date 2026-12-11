@@ -1338,25 +1338,27 @@ iopmp_drv_init_common(IOPMP_t *iopmp, uintptr_t addr,
     iopmp->rrid_num = (uint16_t)EXTRACT_FIELD(data, IOPMP_HWCFG1_RRID_NUM);
     iopmp->entry_num = (uint16_t)EXTRACT_FIELD(data, IOPMP_HWCFG1_ENTRY_NUM);
 
+    /* All entries are priority entries unless HWCFG2.non_prio_en is 1 */
+    iopmp->prio_entry_num = iopmp->entry_num;
+
     /* Read HWCFG2 if it is implemented */
     if (hwcfg2_en) {
         /* Record into local data structure */
         data = io_read32(iopmp->addr + IOPMP_HWCFG2_BASE);
-        iopmp->prio_entry_num =
-            (uint16_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_PRIO_ENTRY);
-        iopmp->prio_ent_prog =
-            (uint8_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_PRIO_ENT_PROG);
         iopmp->non_prio_en =
             (uint8_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_NON_PRIO_EN);
+        if (iopmp->non_prio_en == 1U) {
+            iopmp->prio_entry_num =
+                (uint16_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_PRIO_ENTRY);
+            iopmp->prio_ent_prog =
+                (uint8_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_PRIO_ENT_PROG);
+        }
         iopmp->msi_en = (uint8_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_MSI_EN);
         iopmp->peis = (uint8_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_PEIS);
         iopmp->pees = (uint8_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_PEES);
         iopmp->sps_en = (uint8_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_SPS_EN);
         iopmp->stall_en = (uint8_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_STALL_EN);
         iopmp->mfr_en = (uint8_t)EXTRACT_FIELD(data, IOPMP_HWCFG2_MFR_EN);
-    } else {
-        /* All entries are priority entries */
-        iopmp->prio_entry_num = iopmp->entry_num;
     }
 
     /* Read HWCFG3 if it is implemented */
