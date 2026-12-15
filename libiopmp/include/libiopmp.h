@@ -2310,7 +2310,9 @@ enum iopmp_error iopmp_set_md_entry_num(IOPMP_t *iopmp, uint32_t *md_entry_num);
  * \retval IOPMP_OK if the memory region is encoded
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entries or \p num_encoded
  *         is NULL or \p num_entry is 0 or \p size is 0 or \p addr or \p size
- *         is not aligned to IOPMP granularity
+ *         is not aligned to IOPMP granularity; or \p flags include
+ *         IOPMP_ENTRY_FORCE_OFF with IOPMP_ENTRY_FIRST_TOR or
+ *         IOPMP_ENTRY_FORCE_TOR
  * \retval IOPMP_ERR_NOT_SUPPORTED if memory region should be encoded as TOR
  *         entry, but \p iopmp does not support TOR entry; or \p flags contain
  *         unsupported hardware features such as per-entry interrupt/error

@@ -2429,6 +2429,11 @@ enum iopmp_error iopmp_encode_entry(IOPMP_t *iopmp, struct iopmp_entry *entries,
         return IOPMP_ERR_NOT_SUPPORTED;
     }
 
+    if (((sw_flags & IOPMP_ENTRY_FORCE_OFF) != 0U) &&
+        ((sw_flags & (IOPMP_ENTRY_FIRST_TOR | IOPMP_ENTRY_FORCE_TOR)) != 0U)) {
+        return IOPMP_ERR_INVALID_PARAMETER;
+    }
+
     /* NA4 or NAPOT region */
     if (is_napot(addr, size) && ((sw_flags & IOPMP_ENTRY_FORCE_TOR) == 0U)) {
         *num_encoded = encode_entry_pow2(entries, addr, size, hw_flags,
