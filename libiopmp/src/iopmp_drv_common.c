@@ -1414,14 +1414,15 @@ iopmp_drv_init_common(IOPMP_t *iopmp, uintptr_t addr,
 
     /* Read ERR_MSIADDR and ERR_MSIADDRH */
     if (iopmp->msi_en == 1U) {
-        uint32_t msiaddr, msiaddrh = 0;
+        uint32_t msiaddr, msiaddrh;
         msiaddr = io_read32(iopmp->addr + IOPMP_ERR_MSIADDR_BASE);
         if (iopmp->addrh_en == 1U) {
             msiaddrh = io_read32(iopmp->addr + IOPMP_ERR_MSIADDRH_BASE);
+            iopmp->msiaddr64 = reg_pair_to_64(msiaddrh, msiaddr);
         } else {
-            msiaddr = msiaddr << 2; /* ERR_MSIADDR contains address[33:2] */
+            /* ERR_MSIADDR contains address[33:2], so shift in 64 bits */
+            iopmp->msiaddr64 = (uint64_t)msiaddr << 2;
         }
-        iopmp->msiaddr64 = (uint64_t)msiaddrh << 32 | msiaddr;
     }
 
     /* Read MDLCK(H) */
