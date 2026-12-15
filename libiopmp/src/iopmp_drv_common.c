@@ -1047,7 +1047,9 @@ enum iopmp_error srcmd_fmt_0_2_set_md_lock(IOPMP_t *iopmp, uint64_t *mds,
     /* Write MDLCKH first */
     if (mdlckh != 0U) {
         io_write32(iopmp->addr + IOPMP_MDLCKH_BASE, mdlckh);
-        /* MDLCKH.mdh is WARL. Read the value back to check */
+    }
+    /* MDLCKH.mdh is WARL and sticky. Read it back even if it was not written */
+    if (iopmp->md_num > 31U) {
         mdlckh = io_read32(iopmp->addr + IOPMP_MDLCKH_BASE);
     }
     /* Write MDLCK */
