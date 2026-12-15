@@ -3355,6 +3355,16 @@ int main(void)
     /**********************************************************************/
     /* ERR_CFG and the error capture record                               */
     /**********************************************************************/
+    START_TEST("Report a hardwired ERR_CFG.ie that ignores the write");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    /* Lock ERR_CFG behind libiopmp's back, as if ie were hardwired to 0 */
+    write_register(&iopmp_dev, ERR_CFG_OFFSET,
+                   read_register(&iopmp_dev, ERR_CFG_OFFSET, 4) | 0x1, 4); /* l = 1 */
+    FAIL_IF(iopmp_set_global_intr(&iopmp, true) != IOPMP_ERR_ILLEGAL_VALUE);
+    FAIL_IF((read_register(&iopmp_dev, ERR_CFG_OFFSET, 4) & 0x2) != 0);    /* ie */
+    FAIL_IF(iopmp_get_global_intr(&iopmp) != false);
+    END_TEST();
+
     START_TEST("Program every ERR_CFG field and read it back");
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     FAIL_IF(iopmp_set_global_intr(&iopmp, true) != IOPMP_OK);
