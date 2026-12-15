@@ -1387,6 +1387,7 @@ iopmp_drv_init_common(IOPMP_t *iopmp, uintptr_t addr,
     /* Record into local data structure */
     iopmp->err_cfg_lock = (uint8_t)EXTRACT_FIELD(data, IOPMP_ERR_CFG_L);
     iopmp->intr_enable = (uint8_t)EXTRACT_FIELD(data, IOPMP_ERR_CFG_IE);
+    iopmp->err_resp_suppress = (uint8_t)EXTRACT_FIELD(data, IOPMP_ERR_CFG_RS);
     iopmp->msi_sel = (uint8_t)EXTRACT_FIELD(data, IOPMP_ERR_CFG_MSI_SEL);
     iopmp->stall_violation_en =
         (uint8_t)EXTRACT_FIELD(data, IOPMP_ERR_CFG_STALL_VIO_EN);
