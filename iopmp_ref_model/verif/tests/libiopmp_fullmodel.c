@@ -3872,7 +3872,7 @@ int main(void)
     FAIL_IF(val_u32 != iopmp_dev.granularity);
     END_TEST();
 
-    START_TEST("Initialization fails when no entry is free to probe");
+    START_TEST("Initialize when every unlocked entry is in use");
     /* A small entry array so that every entry can be occupied */
     cfg.entry_num = 8;
     cfg.prio_entry = 4;
@@ -3882,13 +3882,37 @@ int main(void)
     FAIL_IF(ret != IOPMP_OK || num_encoded != 1);
     for (uint32_t i = 0; i < 8; i++)
         FAIL_IF(iopmp_set_entry(&iopmp, entries, i) != IOPMP_OK);
-    /* Nothing is left to probe, so libiopmp must report it rather than
-     * computing a granularity out of a zero ENTRY_ADDR read-back */
+    /* Nothing is left to probe, but the instance still comes up */
     FAIL_IF(iopmp_init(&iopmp, 0, IOPMP_SRCMD_FMT_0, IOPMP_MDCFG_FMT_0,
-                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_ERR_NOT_AVAILABLE);
-    FAIL_IF(iopmp_is_initialized(&iopmp) != false);
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    FAIL_IF(iopmp_is_initialized(&iopmp) != true);
+    FAIL_IF(iopmp_get_granularity(&iopmp) != 0);
+    ret = iopmp_encode_entry(&iopmp, entries, 1, 0x1000, 0x1000,
+                             IOPMP_ENTRY_RW, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_ERR_NOT_AVAILABLE);
+    /* Freeing an entry and initializing again recovers the granularity */
+    FAIL_IF(iopmp_clear_entries(&iopmp, 7, 1) != IOPMP_OK);
+    FAIL_IF(iopmp_init(&iopmp, 0, IOPMP_SRCMD_FMT_0, IOPMP_MDCFG_FMT_0,
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    FAIL_IF(iopmp_get_granularity(&iopmp) != iopmp_dev.granularity);
     cfg.entry_num = CFG_ENTRY_NUM;
     cfg.prio_entry = 16;
+    END_TEST();
+
+    START_TEST("Initialize when ENTRYLCK.f prelocks every entry");
+    FAIL_IF(reset_iopmp(&iopmp_dev, &cfg) != 0);
+    /* A legal prelocked reset value: f >= entry_num locks every entry */
+    iopmp_dev.reg_file.entrylck.f = CFG_ENTRY_NUM;
+    iopmp_dev.reg_file.entrylck.l = 1;
+    memset(&iopmp, 0, sizeof(iopmp));
+    FAIL_IF(iopmp_init(&iopmp, 0, IOPMP_SRCMD_FMT_0, IOPMP_MDCFG_FMT_0,
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    FAIL_IF(iopmp_is_initialized(&iopmp) != true);
+    FAIL_IF(iopmp_is_entrylck_locked(&iopmp) != true);
+    FAIL_IF(iopmp_get_granularity(&iopmp) != 0);
+    ret = iopmp_encode_entry(&iopmp, entries, 1, 0x1000, 0x1000,
+                             IOPMP_ENTRY_RW, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_ERR_NOT_AVAILABLE);
     END_TEST();
 
     START_TEST("Initialize with a model no compiled-in driver claims");
