@@ -2376,6 +2376,26 @@ int main(void)
     cfg.addrh_en = true;
     END_TEST();)
 
+    START_TEST_IF(iopmp_dev.reg_file.hwcfg2.msi_en,
+                  "Init keeps bits 33:32 of the ERR_MSIADDR address",
+    uint64_t msiaddr64;
+    uint16_t msidata;
+    cfg.addrh_en = false;
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    /* Earlier software left the MSI address 0x1_0000_0000 */
+    write_register(&iopmp_dev, ERR_MSIADDR_OFFSET, 0x40000000, 4);
+    FAIL_IF(iopmp_init(&iopmp, 0, cfg.srcmd_fmt, cfg.mdcfg_fmt,
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    FAIL_IF(iopmp_get_msi_addr(&iopmp, &msiaddr64) != IOPMP_OK);
+    FAIL_IF(msiaddr64 != 0x100000000ULL);
+    /* A stale cache of 0 would skip this write */
+    msiaddr64 = 0;
+    FAIL_IF(iopmp_get_msi_data(&iopmp, &msidata) != IOPMP_OK);
+    FAIL_IF(iopmp_set_msi_info(&iopmp, &msiaddr64, &msidata) != IOPMP_OK);
+    FAIL_IF(read_register(&iopmp_dev, ERR_MSIADDR_OFFSET, 4) != 0);
+    cfg.addrh_en = true;
+    END_TEST();)
+
     START_TEST_IF(iopmp_dev.reg_file.hwcfg2.msi_en, "Test MSI Write error",
     uint64_t read_data;
     uint64_t msiaddr64;
