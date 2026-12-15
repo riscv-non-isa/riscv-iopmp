@@ -3242,6 +3242,22 @@ int main(void)
                                IOPMP_ENTRY_FIRST_TOR | IOPMP_ENTRY_R, 0, &num_encoded) != IOPMP_ERR_NOT_ALLOWED);
     END_TEST();
 
+    START_TEST("Encode entry with FORCE_OFF and a TOR flag");
+    FAIL_IF(iopmp_encode_entry(&iopmp, entries, 1, 0, 0x1800,
+                               IOPMP_ENTRY_FIRST_TOR | IOPMP_ENTRY_FORCE_OFF |
+                               IOPMP_ENTRY_R, 0, &num_encoded) != IOPMP_ERR_INVALID_PARAMETER);
+    FAIL_IF(iopmp_encode_entry(&iopmp, entries, 2, 0x1000, 0x1000,
+                               IOPMP_ENTRY_FORCE_TOR | IOPMP_ENTRY_FORCE_OFF |
+                               IOPMP_ENTRY_R, 0, &num_encoded) != IOPMP_ERR_INVALID_PARAMETER);
+    /* FIRST_TOR and FORCE_TOR together encode a NAPOT-able region as TOR entry 0 */
+    ret = iopmp_encode_entry(&iopmp, entries, 1, 0, 0x1000,
+                             IOPMP_ENTRY_FIRST_TOR | IOPMP_ENTRY_FORCE_TOR |
+                             IOPMP_ENTRY_R, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_OK || num_encoded != 1);
+    FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_TOR | IOPMP_ENTRY_R));
+    FAIL_IF(entries[0].addr != (0x1000 >> 2));
+    END_TEST();
+
     START_TEST("Encode entry carrying the priority software flags");
     ret = iopmp_encode_entry(&iopmp, entries, 1, 0x1000, 0x1000,
                              IOPMP_ENTRY_R | IOPMP_ENTRY_PRIO, 0, &num_encoded);
