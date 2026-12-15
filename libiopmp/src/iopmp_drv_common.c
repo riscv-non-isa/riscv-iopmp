@@ -426,6 +426,8 @@ static void write_err_cfg(IOPMP_t *iopmp, uint32_t mask, uint32_t val)
 
 static void detect_stall_function(IOPMP_t *iopmp)
 {
+    uint32_t mdstall_md, mdstallh;
+
     /*
      * HWCFG2.stall_en indicates if the IOPMP implements stall-related features,
      * which are MDSTALL, MDSTALLH, and RRIDSCP registers.
@@ -433,6 +435,15 @@ static void detect_stall_function(IOPMP_t *iopmp)
     if (iopmp->stall_en == 1U) {
         /* Assume all MDs selectable; iopmp_probe_stall_by_md() narrows it */
         iopmp->stall_md_mask = GENMASK_64((iopmp->md_num - 1U), 0U);
+        /* Take over a stall that earlier software left without a resume */
+        mdstall_md = io_read32(iopmp->addr + IOPMP_MDSTALL_BASE);
+        mdstall_md = EXTRACT_FIELD(mdstall_md, IOPMP_MDSTALL_MD);
+        if (iopmp->md_num > 31U) {
+            mdstallh = io_read32(iopmp->addr + IOPMP_MDSTALLH_BASE);
+        } else {
+            mdstallh = 0U;
+        }
+        iopmp->is_stalling = ((mdstall_md != 0U) || (mdstallh != 0U)) ? 1U : 0U;
         /*
          * If RRIDSCP is not implemented, it always returns zero. One can test
          * if it is implemented by writing a zero and then reading it back. Any
