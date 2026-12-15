@@ -2644,6 +2644,28 @@ int main(void)
     FAIL_IF(iopmp_lock_md(&iopmp, &val_u64, false) != IOPMP_ERR_NOT_SUPPORTED);
     END_TEST();
 
+    START_TEST("Lock a low MD after a high MD keeps the high MD locked");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    val_u64 = (uint64_t)1 << 35;
+    ret = iopmp_lock_md(&iopmp, &val_u64, false);
+    FAIL_IF(ret != IOPMP_OK);
+    /* No MD above 30 is requested, so MDLCKH is not written */
+    val_u64 = 0x4;
+    ret = iopmp_lock_md(&iopmp, &val_u64, true);
+    FAIL_IF(ret != IOPMP_OK);
+    FAIL_IF(val_u64 != (((uint64_t)1 << 35) | 0x4));
+    ret = iopmp_get_locked_md(&iopmp, &val_u64, &val_bool);
+    FAIL_IF(ret != IOPMP_OK);
+    FAIL_IF(val_u64 != (((uint64_t)1 << 35) | 0x4));
+    FAIL_IF(val_bool != true);
+    /* MD 35 is still locked, so asking for it again is a no-op */
+    val_u64 = (uint64_t)1 << 35;
+    FAIL_IF(iopmp_lock_md(&iopmp, &val_u64, true) != IOPMP_OK);
+    ret = iopmp_set_rrid_md_association(&iopmp, 2, (uint64_t)1 << 35, 0,
+                                        &val_u64, false);
+    FAIL_IF(ret != IOPMP_ERR_REG_IS_LOCKED);
+    END_TEST();
+
     /**********************************************************************/
     /* MDCFG table (format 0)                                             */
     /**********************************************************************/
