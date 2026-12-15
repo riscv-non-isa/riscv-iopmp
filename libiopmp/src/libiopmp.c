@@ -2314,7 +2314,7 @@ static uint32_t encode_entry_tor(struct iopmp_entry *entries,
     entry_cfg0 = entry_cfg1 = hw_flags;
     if ((sw_flags & IOPMP_ENTRY_FIRST_TOR) != 0U) {
         entry_cfg0 |= IOPMP_ENTRY_A_TOR;
-        entry_addr0 = (addr + size) >> IOPMP_ADDR_SHIFT;
+        entry_addr0 = (addr >> IOPMP_ADDR_SHIFT) + (size >> IOPMP_ADDR_SHIFT);
 
         entries[0].cfg  = entry_cfg0;
         entries[0].addr = entry_addr0;
@@ -2331,7 +2331,7 @@ static uint32_t encode_entry_tor(struct iopmp_entry *entries,
     entry_cfg1 |= ((sw_flags & IOPMP_ENTRY_FORCE_OFF) != 0U) ?
                   IOPMP_ENTRY_A_OFF : IOPMP_ENTRY_A_TOR;
     entry_addr0 = addr >> IOPMP_ADDR_SHIFT;
-    entry_addr1 = (addr + size) >> IOPMP_ADDR_SHIFT;
+    entry_addr1 = (addr >> IOPMP_ADDR_SHIFT) + (size >> IOPMP_ADDR_SHIFT);
 
     entries[0].cfg  = entry_cfg0;
     entries[0].addr = entry_addr0;
@@ -2399,6 +2399,7 @@ enum iopmp_error iopmp_encode_entry(IOPMP_t *iopmp, struct iopmp_entry *entries,
                                     uint32_t *num_encoded)
 {
     uint32_t hw_flags, sw_flags;
+    uint64_t top;
 
     iopmp_assert(iopmp_is_initialized(iopmp));
 
@@ -2453,6 +2454,13 @@ enum iopmp_error iopmp_encode_entry(IOPMP_t *iopmp, struct iopmp_entry *entries,
     /* The lower bound of TOR entry 0 must be 0 */
     if ((((sw_flags & IOPMP_ENTRY_FIRST_TOR) != 0U)) && (addr != 0U)) {
         return IOPMP_ERR_NOT_ALLOWED;
+    }
+
+    /* The TOR top may be 2^64 at most, and must fit in ENTRY_ADDR(H) */
+    top = (addr >> IOPMP_ADDR_SHIFT) + (size >> IOPMP_ADDR_SHIFT);
+    if ((top > ((uint64_t)1 << (64U - IOPMP_ADDR_SHIFT))) ||
+        (top > iopmp->entry_addr_bits)) {
+        return IOPMP_ERR_OUT_OF_BOUNDS;
     }
 
     *num_encoded = encode_entry_tor(entries, addr, size, hw_flags, sw_flags,

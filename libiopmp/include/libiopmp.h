@@ -2313,6 +2313,9 @@ enum iopmp_error iopmp_set_md_entry_num(IOPMP_t *iopmp, uint32_t *md_entry_num);
  *         is not aligned to IOPMP granularity; or \p flags include
  *         IOPMP_ENTRY_FORCE_OFF with IOPMP_ENTRY_FIRST_TOR or
  *         IOPMP_ENTRY_FORCE_TOR
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if \p addr, or the top (\p addr + \p size) of
+ *         a TOR region, cannot be held in ENTRY_ADDR(H), or the top is above
+ *         2^64
  * \retval IOPMP_ERR_NOT_SUPPORTED if memory region should be encoded as TOR
  *         entry, but \p iopmp does not support TOR entry; or \p flags contain
  *         unsupported hardware features such as per-entry interrupt/error
