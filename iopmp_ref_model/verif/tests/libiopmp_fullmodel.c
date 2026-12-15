@@ -3296,6 +3296,37 @@ int main(void)
     FAIL_IF(entries[1].prient_flag != IOPMP_PRIENT_PRIORITY);
     END_TEST();
 
+    START_TEST("Reject a TOR region whose top cannot be encoded");
+    /* Without ENTRY_ADDRH, ENTRY_ADDR holds tops up to 0x3FFFFFFFC only */
+    cfg.addrh_en = false;
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    ret = iopmp_encode_entry(&iopmp, entries, 2, 0x3FFFFD000ULL, 0x2FFC,
+                             IOPMP_ENTRY_R, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_OK || num_encoded != 2);
+    FAIL_IF(entries[1].addr != 0xFFFFFFFFULL);
+    FAIL_IF(iopmp_encode_entry(&iopmp, entries, 2, 0x3FFFFD000ULL, 0x3000,
+                               IOPMP_ENTRY_R, 0, &num_encoded) != IOPMP_ERR_OUT_OF_BOUNDS);
+    FAIL_IF(iopmp_encode_entry(&iopmp, entries, 2, 0x3FFFFF000ULL, 0x1000,
+                               IOPMP_ENTRY_FORCE_TOR | IOPMP_ENTRY_R, 0, &num_encoded) != IOPMP_ERR_OUT_OF_BOUNDS);
+    FAIL_IF(iopmp_encode_entry(&iopmp, entries, 1, 0, 0x400000000ULL,
+                               IOPMP_ENTRY_FIRST_TOR | IOPMP_ENTRY_FORCE_TOR |
+                               IOPMP_ENTRY_R, 0, &num_encoded) != IOPMP_ERR_OUT_OF_BOUNDS);
+    /* With ENTRY_ADDRH, the same top fits, and so does a top of 2^64 */
+    cfg.addrh_en = true;
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    ret = iopmp_encode_entry(&iopmp, entries, 2, 0x3FFFFF000ULL, 0x1000,
+                             IOPMP_ENTRY_FORCE_TOR | IOPMP_ENTRY_R, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_OK || num_encoded != 2);
+    FAIL_IF(entries[1].addr != (0x400000000ULL >> 2));
+    ret = iopmp_encode_entry(&iopmp, entries, 2, 0xFFFFFFFFFFFFD000ULL, 0x3000,
+                             IOPMP_ENTRY_R, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_OK || num_encoded != 2);
+    FAIL_IF(entries[1].addr != ((uint64_t)1 << 62));
+    /* A top past 2^64 never fits */
+    FAIL_IF(iopmp_encode_entry(&iopmp, entries, 2, 0xFFFFFFFFFFFFF000ULL, 0x2000,
+                               IOPMP_ENTRY_R, 0, &num_encoded) != IOPMP_ERR_OUT_OF_BOUNDS);
+    END_TEST();
+
     /**********************************************************************/
     /* ERR_CFG and the error capture record                               */
     /**********************************************************************/
