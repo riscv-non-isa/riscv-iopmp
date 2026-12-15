@@ -3726,6 +3726,35 @@ int main(void)
     FAIL_IF(iopmp_resume_transactions(&iopmp, false) != IOPMP_OK);
     END_TEST();
 
+    START_TEST("Take over a stall left in MDSTALL at initialization");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    /* Earlier software selected MD 3 and did not resume */
+    write_register(&iopmp_dev, MDSTALL_OFFSET, 0x8 << 1, 4);
+    FAIL_IF(iopmp_init(&iopmp, 0, cfg.srcmd_fmt, cfg.mdcfg_fmt,
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    val_bool = false;
+    ret = iopmp_transactions_are_stalled(&iopmp, false, &val_bool);
+    FAIL_IF(ret != IOPMP_OK);
+    FAIL_IF(val_bool != true);
+    val_u64 = 0x1;
+    ret = iopmp_stall_transactions_by_mds(&iopmp, &val_u64, false, false);
+    FAIL_IF(ret != IOPMP_ERR_NOT_ALLOWED);
+    FAIL_IF(read_register(&iopmp_dev, MDSTALL_OFFSET, 4) != (0x8 << 1));
+    FAIL_IF(iopmp_resume_transactions(&iopmp, true) != IOPMP_OK);
+    FAIL_IF(read_register(&iopmp_dev, MDSTALL_OFFSET, 4) != 0);
+    END_TEST();
+
+    START_TEST("Take over a stall left in MDSTALLH at initialization");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    /* Earlier software selected MD 40 only, so MDSTALL.md stays zero */
+    write_register(&iopmp_dev, MDSTALLH_OFFSET, 1U << (40 - 31), 4);
+    write_register(&iopmp_dev, MDSTALL_OFFSET, 0, 4);
+    FAIL_IF(iopmp_init(&iopmp, 0, cfg.srcmd_fmt, cfg.mdcfg_fmt,
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    FAIL_IF(iopmp_resume_transactions(&iopmp, true) != IOPMP_OK);
+    FAIL_IF(read_register(&iopmp_dev, MDSTALLH_OFFSET, 4) != 0);
+    END_TEST();
+
     START_TEST("Stall a MD above 31 so that MDSTALLH is used");
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     val_u64 = (uint64_t)1 << 40;
