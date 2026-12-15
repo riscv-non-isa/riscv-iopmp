@@ -1013,6 +1013,11 @@ enum iopmp_error iopmp_set_stall_violation_en(IOPMP_t *iopmp, bool *enable)
         return IOPMP_ERR_REG_IS_LOCKED;
     }
 
+    /* Updating stall_violation_en during Steps 1 to 3 is undefined */
+    if (iopmp->is_stalling == 1U) {
+        return IOPMP_ERR_NOT_ALLOWED;
+    }
+
     /* If HWCFG2.stall_en=1, this operation is mandatory */
     if ((iopmp->ops_override != NULL) &&
         (iopmp->ops_override->set_stall_violation_en != NULL)) {

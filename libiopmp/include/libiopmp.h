@@ -1720,6 +1720,9 @@ enum iopmp_error iopmp_get_and_clear_msi_werr(IOPMP_t *iopmp, bool *msi_werr);
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p enable is NULL
  * \retval IOPMP_ERR_ILLEGAL_VALUE if \p enable can't be written into \p iopmp
+ * \retval IOPMP_ERR_NOT_ALLOWED if \p iopmp is stalling transactions, that is,
+ *         after iopmp_stall_transactions_by_mds() and before
+ *         iopmp_resume_transactions()
  */
 enum iopmp_error iopmp_set_stall_violation_en(IOPMP_t *iopmp, bool *enable);
 
