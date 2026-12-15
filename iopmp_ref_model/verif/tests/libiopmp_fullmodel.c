@@ -64,11 +64,12 @@ static enum iopmp_error libiopmp_setup(IOPMP_t *iopmp, iopmp_cfg_t *cfg)
  * set_global_intr is filled in, so every other operation has to fall back. */
 static int fake_set_global_intr_hits;
 
-static void fake_set_global_intr(IOPMP_t *iopmp, bool enable)
+static enum iopmp_error fake_set_global_intr(IOPMP_t *iopmp, bool *enable)
 {
     (void)iopmp;
     (void)enable;
     fake_set_global_intr_hits++;
+    return IOPMP_OK;
 }
 
 static int fake_invalidate_error_hits;

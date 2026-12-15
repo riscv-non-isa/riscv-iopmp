@@ -77,7 +77,7 @@ struct iopmp_operations_override {
     void (*lock_err_cfg)(IOPMP_t *iopmp);
 
     /** Enable/disable global interrupt. */
-    void (*set_global_intr)(IOPMP_t *iopmp, bool enable);
+    enum iopmp_error (*set_global_intr)(IOPMP_t *iopmp, bool *enable);
 
     /** Suppress/express global error responses. */
     enum iopmp_error (*set_global_err_resp)(IOPMP_t *iopmp, bool *suppress);

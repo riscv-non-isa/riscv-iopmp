@@ -745,10 +745,18 @@ void generic_lock_err_cfg(IOPMP_t *iopmp)
     write_err_cfg(iopmp, IOPMP_ERR_CFG_L_MASK, IOPMP_ERR_CFG_L_MASK);
 }
 
-void generic_set_global_intr(IOPMP_t *iopmp, bool enable)
+enum iopmp_error generic_set_global_intr(IOPMP_t *iopmp, bool *enable)
 {
+    uint32_t err_cfg;
+    bool enable_req = *enable;
+
     write_err_cfg(iopmp, IOPMP_ERR_CFG_IE_MASK,
-                  MAKE_FIELD_32(enable ? 1U : 0U, IOPMP_ERR_CFG_IE));
+                  MAKE_FIELD_32(enable_req ? 1U : 0U, IOPMP_ERR_CFG_IE));
+    /* ERR_CFG.ie is WARL. Read it back to check the value */
+    err_cfg = io_read32(iopmp->addr + IOPMP_ERR_CFG_BASE);
+    *enable = (EXTRACT_FIELD(err_cfg, IOPMP_ERR_CFG_IE) == 1U);
+
+    return (enable_req == *enable) ? IOPMP_OK : IOPMP_ERR_ILLEGAL_VALUE;
 }
 
 enum iopmp_error generic_set_global_err_resp(IOPMP_t *iopmp, bool *suppress)

@@ -772,6 +772,9 @@ enum iopmp_error iopmp_lock_err_cfg(IOPMP_t *iopmp)
 
 enum iopmp_error iopmp_set_global_intr(IOPMP_t *iopmp, bool enable)
 {
+    enum iopmp_error ret = IOPMP_OK;
+    bool enable_hw = enable;
+
     iopmp_assert(iopmp_is_initialized(iopmp));
 
     /* Already enabled or disabled? */
@@ -784,17 +787,17 @@ enum iopmp_error iopmp_set_global_intr(IOPMP_t *iopmp, bool enable)
         return IOPMP_ERR_REG_IS_LOCKED;
     }
 
-    /* ERR_CFG.ie is mandatory RW bit */
+    /* ERR_CFG.ie is WARL */
 
     if ((iopmp->ops_override != NULL) &&
         (iopmp->ops_override->set_global_intr != NULL)) {
-        iopmp->ops_override->set_global_intr(iopmp, enable);
+        ret = iopmp->ops_override->set_global_intr(iopmp, &enable_hw);
     } else {
-        generic_set_global_intr(iopmp, enable);
+        ret = generic_set_global_intr(iopmp, &enable_hw);
     }
-    iopmp->intr_enable = enable ? 1U : 0U;    /* update local cache */
+    iopmp->intr_enable = enable_hw ? 1U : 0U;   /* update local cache */
 
-    return IOPMP_OK;
+    return ret;
 }
 
 enum iopmp_error iopmp_set_global_err_resp(IOPMP_t *iopmp, bool *suppress)

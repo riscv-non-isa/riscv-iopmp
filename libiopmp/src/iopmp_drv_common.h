@@ -547,9 +547,13 @@ enum iopmp_error generic_set_global_err_resp(IOPMP_t *iopmp, bool *suppress);
  * \brief Set IOPMP ERR_CFG.ie to enable/disable IOPMP global interrupt
  *
  * \param[in] iopmp             The IOPMP instance to be set
- * \param[in] enable            True to enable or false to disable
+ * \param[in,out] enable        True to enable or false to disable
+ *
+ * \retval IOPMP_OK if successes
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p enable does not match
+ *         the actual value. The actual value is output via \p enable
  */
-void generic_set_global_intr(IOPMP_t *iopmp, bool enable);
+enum iopmp_error generic_set_global_intr(IOPMP_t *iopmp, bool *enable);
 
 /**
  * \brief Set IOPMP message-signaled interrupts (MSI) information

@@ -1607,6 +1607,8 @@ enum iopmp_error iopmp_lock_err_cfg(IOPMP_t *iopmp);
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_REG_IS_LOCKED if ERR_CFG register is locked
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p enable does not match the
+ *         actual value. iopmp_get_global_intr() returns the actual value
  */
 enum iopmp_error iopmp_set_global_intr(IOPMP_t *iopmp, bool enable);
 
