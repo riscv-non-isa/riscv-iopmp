@@ -3102,6 +3102,30 @@ int main(void)
     FAIL_IF(iopmp_clear_entries(&iopmp, CFG_ENTRY_NUM, 0) != IOPMP_OK);
     END_TEST();
 
+    START_TEST("Count and clear a MD whose range extends past the entry array");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    {
+        uint32_t tops[3] = {CFG_ENTRY_NUM - 2, CFG_ENTRY_NUM + 2,
+                            CFG_ENTRY_NUM + 4};
+        FAIL_IF(libiopmp_setup_preinit_mdcfg(&iopmp, tops, 3) != IOPMP_OK);
+    }
+    /* MD(1) owns the last two entries and two indices beyond the array */
+    ret = iopmp_get_md_entry_association(&iopmp, 1, &val_u32, &val_u32_2);
+    FAIL_IF(ret != IOPMP_OK);
+    FAIL_IF(val_u32 != CFG_ENTRY_NUM - 2 || val_u32_2 != 2);
+    ret = iopmp_get_md_entry_association(&iopmp, 2, &val_u32, &val_u32_2);
+    FAIL_IF(ret != IOPMP_OK || val_u32_2 != 0);
+    FAIL_IF(iopmp_set_entries(&iopmp, entries, CFG_ENTRY_NUM - 2, 2) != IOPMP_OK);
+    FAIL_IF(iopmp_clear_entries_in_md(&iopmp, 1) != IOPMP_OK);
+    FAIL_IF(iopmp_get_entries(&iopmp, rb_entries, CFG_ENTRY_NUM - 2, 2) != IOPMP_OK);
+    for (int i = 0; i < 2; i++) {
+        FAIL_IF(iopmp_entry_get_addr(&rb_entries[i]) != 0);
+        FAIL_IF(iopmp_entry_get_cfg(&rb_entries[i]) != 0);
+    }
+    /* MD(2) lies wholly beyond the array, so there is nothing to clear */
+    FAIL_IF(iopmp_clear_entries_in_md(&iopmp, 2) != IOPMP_OK);
+    END_TEST();
+
     START_TEST("Lock entries and reject later writes");
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     FAIL_IF(program_full_mdcfg_table(&iopmp) != 0);
