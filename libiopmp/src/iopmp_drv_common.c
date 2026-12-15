@@ -451,7 +451,7 @@ static void detect_stall_function(IOPMP_t *iopmp)
     }
 }
 
-enum iopmp_error detect_entry_addr_bits(IOPMP_t *iopmp)
+void detect_entry_addr_bits(IOPMP_t *iopmp)
 {
     uint64_t val = 0;
     uintptr_t entry;
@@ -487,25 +487,22 @@ enum iopmp_error detect_entry_addr_bits(IOPMP_t *iopmp)
         break;
     }
 
-    /* Every entry is locked or in use, so nothing can be probed. iopmp_ctzll()
-     * below is undefined for zero, and a zero entry_addr_bits would reject
-     * every address handed to iopmp_encode_entry() anyway */
+    /* Every entry is locked or in use, so leave both values unknown (0) */
     if (val == 0U) {
-        return IOPMP_ERR_NOT_AVAILABLE;
+        iopmp->entry_addr_bits = 0U;
+        iopmp->granularity = 0U;
+    } else {
+        iopmp->entry_addr_bits = val;
+
+        /*
+         * From Privileged Architecture Spec.:
+         * Software may determine the PMP granularity by writing zero to
+         * pmp0cfg, then writing all ones to pmpaddr0, then reading back
+         * pmpaddr0. If G is the index of the least significant bit set, the
+         * PMP granularity is 2^(G+2) bytes.
+         */
+        iopmp->granularity = (uint32_t)1U << ((uint32_t)iopmp_ctzll(val) + 2U);
     }
-
-    iopmp->entry_addr_bits = val;
-
-    /*
-     * From Privileged Architecture Spec.:
-     * Software may determine the PMP granularity by writing zero to pmp0cfg,
-     * then writing all ones to pmpaddr0, then reading back pmpaddr0. If G is
-     * the index of the least significant bit set, the PMP granularity is
-     * 2^(G+2) bytes.
-     */
-    iopmp->granularity = (uint32_t)1U << ((uint32_t)iopmp_ctzll(val) + 2U);
-
-    return IOPMP_OK;
 }
 
 /******************************************************************************/
@@ -1287,7 +1284,6 @@ iopmp_drv_init_common(IOPMP_t *iopmp, uintptr_t addr,
     uint32_t data, hwcfg0, hwcfg3;
     uint8_t hwcfg3_srcmd_fmt, hwcfg3_mdcfg_fmt;
     bool hwcfg2_en, hwcfg3_en;
-    enum iopmp_error ret;
 
     /* Read HWCFG0 and HWCFG3 first to check srcmd_fmt and mdcfg_fmt */
     hwcfg0 = io_read32(addr + IOPMP_HWCFG0_BASE);
@@ -1446,10 +1442,7 @@ iopmp_drv_init_common(IOPMP_t *iopmp, uintptr_t addr,
     detect_stall_function(iopmp);
 
     /* Detect implemented bits of ENTRY_ADDR(H) */
-    ret = detect_entry_addr_bits(iopmp);
-    if (ret != IOPMP_OK) {
-        return ret;
-    }
+    detect_entry_addr_bits(iopmp);
 
     iopmp->init = true;
     return IOPMP_OK;

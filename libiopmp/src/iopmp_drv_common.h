@@ -110,11 +110,9 @@ static inline void io_write32(uintptr_t addr, uint32_t val)
  *
  * \param[in] iopmp             The IOPMP instance to be detected
  *
- * \retval IOPMP_OK if successes
- * \retval IOPMP_ERR_NOT_AVAILABLE if no unlocked and unused entry is available
- *         to probe, so that neither value can be determined
+ * \note Both values are 0 if no unlocked and unused entry is available to probe
  */
-enum iopmp_error detect_entry_addr_bits(IOPMP_t *iopmp);
+void detect_entry_addr_bits(IOPMP_t *iopmp);
 
 /**
  * \brief Assemble two 32-bit unsigned integers to 64-bit unsigned integer

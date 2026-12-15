@@ -673,7 +673,8 @@ static inline uintptr_t iopmp_get_base_addr_entry_array(IOPMP_t *iopmp)
  *
  * \param[in] iopmp             The IOPMP instance to be got
  *
- * \return The granularity of the IOPMP
+ * \return The granularity of the IOPMP, or 0 if iopmp_init() found every entry
+ *         locked or in use and could not probe it
  */
 static inline uint32_t iopmp_get_granularity(IOPMP_t *iopmp)
 {
@@ -2317,6 +2318,8 @@ enum iopmp_error iopmp_set_md_entry_num(IOPMP_t *iopmp, uint32_t *md_entry_num);
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if \p addr, or the top (\p addr + \p size) of
  *         a TOR region, cannot be held in ENTRY_ADDR(H), or the top is above
  *         2^64
+ * \retval IOPMP_ERR_NOT_AVAILABLE if the granularity is unknown, see
+ *         iopmp_get_granularity()
  * \retval IOPMP_ERR_NOT_SUPPORTED if memory region should be encoded as TOR
  *         entry, but \p iopmp does not support TOR entry; or \p flags contain
  *         unsupported hardware features such as per-entry interrupt/error
