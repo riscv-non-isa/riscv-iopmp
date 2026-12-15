@@ -3648,6 +3648,29 @@ int main(void)
     FAIL_IF(iopmp_resume_transactions(&iopmp, false) != IOPMP_ERR_NOT_ALLOWED);
     END_TEST();
 
+    START_TEST("Refuse to change stall_violation_en while stalling");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    val_bool = true;
+    FAIL_IF(iopmp_set_stall_violation_en(&iopmp, &val_bool) != IOPMP_OK);
+    val_u64 = 0x8;
+    ret = iopmp_stall_transactions_by_mds(&iopmp, &val_u64, false, true);
+    FAIL_IF(ret != IOPMP_OK);
+    val_bool = false;
+    ret = iopmp_set_stall_violation_en(&iopmp, &val_bool);
+    FAIL_IF(ret != IOPMP_ERR_NOT_ALLOWED);
+    /* ERR_CFG.stall_violation_en is bit 4 */
+    FAIL_IF((read_register(&iopmp_dev, ERR_CFG_OFFSET, 4) & 0x10) == 0);
+    FAIL_IF(iopmp_get_stall_violation_en(&iopmp) != true);
+    /* Asking for the current value writes nothing */
+    val_bool = true;
+    FAIL_IF(iopmp_set_stall_violation_en(&iopmp, &val_bool) != IOPMP_OK);
+    FAIL_IF(iopmp_resume_transactions(&iopmp, true) != IOPMP_OK);
+    val_bool = false;
+    FAIL_IF(iopmp_set_stall_violation_en(&iopmp, &val_bool) != IOPMP_OK);
+    FAIL_IF((read_register(&iopmp_dev, ERR_CFG_OFFSET, 4) & 0x10) != 0);
+    FAIL_IF(iopmp_get_stall_violation_en(&iopmp) != false);
+    END_TEST();
+
     START_TEST("Probe which MDs MDSTALL can select");
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     ret = iopmp_probe_stall_by_md(&iopmp, &val_u64);
