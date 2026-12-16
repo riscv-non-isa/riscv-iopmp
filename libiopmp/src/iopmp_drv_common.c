@@ -625,8 +625,8 @@ static enum iopmp_error stall_by_mds_common(IOPMP_t *iopmp, uint64_t *mds,
     mdstall_md = (uint32_t)(mds_req & 0x7FFFFFFFU);  /* mds[30: 0] */
     mdstall = MAKE_FIELD_32(mdstall_md, IOPMP_MDSTALL_MD) |
               MAKE_FIELD_32(exempt, IOPMP_MDSTALL_EXEMPT);
-    /* Write MD_STALLH first then MD_STALL to take effect. */
-    if (mdstallh != 0U) {
+    /* Write MDSTALLH first, even with 0, as it holds any earlier value */
+    if (iopmp->md_num > 31U) {
         io_write32(iopmp->addr + IOPMP_MDSTALLH_BASE, mdstallh);
     }
     io_write32(iopmp->addr + IOPMP_MDSTALL_BASE, mdstall);
@@ -635,7 +635,7 @@ static enum iopmp_error stall_by_mds_common(IOPMP_t *iopmp, uint64_t *mds,
      * MDSTALL.md and MDSTALLH.mdh are WARL fields. Read them back to check the
      * values.
      */
-    if (mdstallh != 0U) {
+    if (iopmp->md_num > 31U) {
         rb_mdstallh = io_read32(iopmp->addr + IOPMP_MDSTALLH_BASE);
     } else {
         rb_mdstallh = 0;
