@@ -1262,8 +1262,12 @@ enum iopmp_error iopmp_get_rrid_md_association(IOPMP_t *iopmp, uint32_t rrid,
             srcmd_fmt_0_get_association_rrid_md(iopmp, rrid, mds, lock);
         }
     } else if (iopmp->srcmd_fmt == IOPMP_SRCMD_FMT_1) {
-        /* Each RRID is exactly associated with a single MD */
-        *mds = (uint64_t)1 << rrid;
+        /* RRID i is hardwired to MD i only for i < HWCFG0.md_num */
+        if (rrid < iopmp->md_num) {
+            *mds = (uint64_t)1 << rrid;
+        } else {
+            *mds = 0;
+        }
         *lock = true;
     } else if (iopmp->srcmd_fmt == IOPMP_SRCMD_FMT_2) {
         /* Every RRID implicitly associates all implemented memory domains */
