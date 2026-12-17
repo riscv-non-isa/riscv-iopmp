@@ -2141,7 +2141,8 @@ enum iopmp_error iopmp_sps_get_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
  * \param[in] mdidx             The index of target MD
  * \param[out] entry_idx_start  The pointer to an integer to return start index
  * \param[out] num_entry        The pointer to an integer to return number of
- *                              entry
+ *                              entry. Indices beyond HWCFG1.entry_num are not
+ *                              counted
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx is out of bounds

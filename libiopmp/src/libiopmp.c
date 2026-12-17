@@ -1825,6 +1825,10 @@ static inline void get_md_entry_association_nocheck(IOPMP_t *iopmp,
 
     md_entry_base = get_md_entry_base(iopmp, mdidx);
     get_md_entry_top(iopmp, mdidx, &md_entry_top);
+    /* Indices beyond the entry array select no entry */
+    if (md_entry_top > iopmp->entry_num) {
+        md_entry_top = iopmp->entry_num;
+    }
 
     *entry_idx_start = md_entry_base;
     /* A top at or below the base leaves MD(mdidx) empty */
