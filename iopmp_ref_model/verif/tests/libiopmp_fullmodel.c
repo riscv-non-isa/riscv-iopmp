@@ -3050,6 +3050,16 @@ int main(void)
         FAIL_IF(iopmp_entry_get_addr(&rb_entries[i]) != iopmp_entry_get_addr(&entries[i]));
         FAIL_IF(iopmp_entry_get_cfg(&rb_entries[i]) != iopmp_entry_get_cfg(&entries[i]));
     }
+    /* A range that ends exactly at the end of the MD */
+    ret = iopmp_set_entries_to_md(&iopmp, 2, entries, ENTRY_PER_MD - 2, 2);
+    FAIL_IF(ret != IOPMP_OK);
+    memset(rb_entries, 0, sizeof(rb_entries));
+    ret = iopmp_get_entries_from_md(&iopmp, 2, rb_entries, ENTRY_PER_MD - 2, 2);
+    FAIL_IF(ret != IOPMP_OK);
+    for (int i = 0; i < 2; i++) {
+        FAIL_IF(iopmp_entry_get_addr(&rb_entries[i]) != iopmp_entry_get_addr(&entries[i]));
+        FAIL_IF(iopmp_entry_get_cfg(&rb_entries[i]) != iopmp_entry_get_cfg(&entries[i]));
+    }
     END_TEST();
 
     START_TEST("Write and read back a single entry through a MD");
