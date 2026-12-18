@@ -307,6 +307,47 @@ int main(void)
         FAIL_IF(read_srcmd_perm_64(46) != 0);
     }
     END_TEST();
+
+    START_TEST("A WARL mismatch leaves no new permission on an old entry");
+    {
+        struct iopmp_entry old_entries[2] = {0};
+        struct iopmp_entry new_entries[2] = {0};
+
+        /* no_w=1 hardwires every write bit of SRCMD_PERM(H) to 0 */
+        cfg.no_w = true;
+        FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+
+        /* Entries 3 and 4 cover regions that only RRID 2 may read */
+        for (uint32_t i = 0; i < 2; i++) {
+            old_entries[i].addr = (0xC0000000 + (i << 12)) >> 2;
+            old_entries[i].cfg = IOPMP_ENTRY_A_NAPOT;
+            old_entries[i].private_data = (uint64_t)0x1 << 4;
+        }
+        FAIL_IF(iopmp_set_entries_with_md_permission(&iopmp, old_entries,
+                                                     3, 2) != IOPMP_OK);
+
+        /*
+         * Move them to new regions for RRID 5, asking entry 4 for the write
+         * permission that the hardware cannot hold
+         */
+        for (uint32_t i = 0; i < 2; i++) {
+            new_entries[i].addr = (0xD0000000 + (i << 12)) >> 2;
+            new_entries[i].cfg = IOPMP_ENTRY_A_NAPOT;
+            new_entries[i].private_data = (uint64_t)0x1 << 10;
+        }
+        new_entries[1].private_data |= (uint64_t)0x2 << 10;
+        FAIL_IF(iopmp_set_entries_with_md_permission(&iopmp, new_entries,
+                                                     3, 2) !=
+                IOPMP_ERR_ILLEGAL_VALUE);
+
+        /* What RRID 5 got applies to the new regions, never to the old */
+        for (uint32_t i = 0; i < 2; i++) {
+            FAIL_IF(iopmp_get_entry(&iopmp, &rb_entry, 3 + i) != IOPMP_OK);
+            FAIL_IF(rb_entry.addr != new_entries[i].addr);
+            FAIL_IF(read_srcmd_perm_64(3 + i) != ((uint64_t)0x1 << 10));
+        }
+    }
+    END_TEST();
 #endif
 
     return 0;
