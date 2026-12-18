@@ -3808,6 +3808,18 @@ int main(void)
     FAIL_IF(read_register(&iopmp_dev, MDSTALLH_OFFSET, 4) != 0);
     END_TEST();
 
+    START_TEST("Take over a stall of every RRID left at initialization");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    /* exempt=1 with no MD selected stalls every RRID, yet MDSTALL reads 0 */
+    write_register(&iopmp_dev, MDSTALL_OFFSET, 0x1, 4);
+    FAIL_IF(read_register(&iopmp_dev, MDSTALL_OFFSET, 4) != 0);
+    FAIL_IF(iopmp_dev.rrid_stall[5] != 1);
+    FAIL_IF(iopmp_init(&iopmp, 0, cfg.srcmd_fmt, cfg.mdcfg_fmt,
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    FAIL_IF(iopmp_resume_transactions(&iopmp, true) != IOPMP_OK);
+    FAIL_IF(iopmp_dev.rrid_stall[5] != 0);
+    END_TEST();
+
     START_TEST("Stall a MD above 31 so that MDSTALLH is used");
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     val_u64 = (uint64_t)1 << 40;
