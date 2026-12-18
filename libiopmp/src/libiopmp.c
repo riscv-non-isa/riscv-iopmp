@@ -2672,6 +2672,27 @@ enum iopmp_error iopmp_set_entries_with_md_permission(
         return IOPMP_ERR_REG_IS_LOCKED;
     }
 
+    /*
+     * SRCMD_PERM(H) is WARL, so any write may fail. Revoke what the new value
+     * lacks, write the entries, then grant, so that a new permission never
+     * applies to an old region
+     */
+    for (uint32_t i = 0; i < num_entry; i++) {
+        IOPMP_SRCMD_PERM_CFG_t cfg;
+
+        IOPMP_SRCMD_PERM_CFG_SET_DIRECT(&cfg, ~entry_array[i].private_data,
+                                        0U);
+        ret = set_md_permission_multi_nocheck(iopmp, idx_start + i, &cfg);
+        if (ret != IOPMP_OK) {
+            return ret;
+        }
+    }
+
+    ret = set_entries_nocheck(iopmp, entry_array, idx_start, num_entry);
+    if (ret != IOPMP_OK) {
+        return ret;
+    }
+
     for (uint32_t i = 0; i < num_entry; i++) {
         IOPMP_SRCMD_PERM_CFG_t cfg;
 
@@ -2683,7 +2704,7 @@ enum iopmp_error iopmp_set_entries_with_md_permission(
         }
     }
 
-    return set_entries_nocheck(iopmp, entry_array, idx_start, num_entry);
+    return IOPMP_OK;
 }
 
 enum iopmp_error iopmp_set_entries_to_md(IOPMP_t *iopmp, uint32_t mdidx,

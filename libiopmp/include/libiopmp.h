@@ -2393,10 +2393,12 @@ enum iopmp_error iopmp_encode_entry(IOPMP_t *iopmp, struct iopmp_entry *entries,
  *       SRCMD_PERM(H); iopmp_set_entries() writes the entry alone and leaves
  *       SRCMD_PERM(H) to iopmp_set_md_permission()
  * \note Nothing is written unless the whole range passes every check both
- *       halves make, so a refused call leaves SRCMD_PERM(H) untouched. The
- *       permissions go through the same path as
+ *       halves make, so a call refused by a check leaves SRCMD_PERM(H)
+ *       untouched. The permissions go through the same path as
  *       iopmp_set_md_permission_multi(), so a driver overriding that reaches
  *       them here too
+ * \note On IOPMP_ERR_ILLEGAL_VALUE the range may be partly written, but no MD
+ *       is granted a new permission before its entry is written
  */
 enum iopmp_error iopmp_set_entries_with_md_permission(
     IOPMP_t *iopmp, const struct iopmp_entry *entry_array,
