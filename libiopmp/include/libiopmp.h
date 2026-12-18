@@ -1206,6 +1206,11 @@ static inline uint32_t iopmp_entry_get_cfg(IOPMP_Entry_t *entry)
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if some features are not supported
+ *
+ * \note A stall that earlier software left without a resume is taken over
+ *       only if MDSTALL.md, MDSTALLH.mdh, or the RRIDSCP state of RRID 0
+ *       shows it. Resume any other stall, such as one with MDSTALL.exempt=1
+ *       and no MD selected on an IOPMP without RRIDSCP, before this call
  */
 enum iopmp_error iopmp_init(IOPMP_t *iopmp, uintptr_t addr, uint8_t srcmd_fmt,
                             uint8_t mdcfg_fmt, uint32_t impid);

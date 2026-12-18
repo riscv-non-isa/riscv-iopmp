@@ -426,7 +426,7 @@ static void write_err_cfg(IOPMP_t *iopmp, uint32_t mask, uint32_t val)
 
 static void detect_stall_function(IOPMP_t *iopmp)
 {
-    uint32_t mdstall_md, mdstallh;
+    uint32_t mdstall_md, mdstallh, rridscp;
 
     /*
      * HWCFG2.stall_en indicates if the IOPMP implements stall-related features,
@@ -451,10 +451,16 @@ static void detect_stall_function(IOPMP_t *iopmp)
          * in this case.
          */
         io_write32(iopmp->addr + IOPMP_RRIDSCP_BASE, 0);
-        if (io_read32(iopmp->addr + IOPMP_RRIDSCP_BASE) != 0U) {
+        rridscp = io_read32(iopmp->addr + IOPMP_RRIDSCP_BASE);
+        if (rridscp != 0U) {
             iopmp->support_stall_by_rrid = true;
         } else {
             iopmp->support_stall_by_rrid = false;
+        }
+        /* MDSTALL.exempt is write-only, so a stall of every RRID shows here */
+        if (EXTRACT_FIELD(rridscp, IOPMP_RRIDSCP_STAT) ==
+            IOPMP_RRIDSCP_STAT_STALLED) {
+            iopmp->is_stalling = 1U;
         }
     } else {
         iopmp->stall_md_mask = 0;
