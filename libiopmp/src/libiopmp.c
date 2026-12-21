@@ -1563,7 +1563,8 @@ static enum iopmp_error sps_apply(IOPMP_t *iopmp, uint32_t rrid,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mds is out of bounds
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds is NULL
- * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l
+ * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
+ *         a selected MD has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
  *         actual values
  */
