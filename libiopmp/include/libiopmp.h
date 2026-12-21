@@ -2202,6 +2202,10 @@ enum iopmp_error iopmp_get_md_entry_association(IOPMP_t *iopmp, uint32_t mdidx,
  * \note The function checks the whole update before writing any MDCFG. An
  *       overlap among MDs outside the given ones also refuses the update, so
  *       software can only fix such a table by including the overlapping MDs
+ * \note A top that MDCFGLCK.f locks below the top of a lower MD is taken as
+ *       the highest top so far, which keeps the entries of every MD. So such
+ *       an overlap does not refuse the update, and MD(MDCFGLCK.f) starts at
+ *       the highest top of the lower MDs
  * \note The function writes only the MDCFG registers that change. If no
  *       ranges of MDs overlap before the update, the write order keeps every
  *       intermediate MDCFG table free of overlaps as well, so a write of
@@ -2246,11 +2250,11 @@ enum iopmp_error iopmp_set_md_entry_association_multi(IOPMP_t *iopmp,
  * \retval IOPMP_ERR_REG_IS_LOCKED if MDCFG of given \p mdidx_start has been
  *         locked by MDCFGLCK.f
  *
- * \note If no ranges of MDs overlap before the update, the reported MDs are
- *       MD(m) and MD(m+1) for every target MD(m) where the highest top of
- *       MD(0) ~ MD(m) changes, which is where the entries of MD(m) end. They
- *       can include an MD whose entries do not change. Otherwise, every MD is
- *       reported
+ * \note If no ranges of MDs overlap before the update, apart from one that
+ *       MDCFGLCK.f locks, the reported MDs are MD(m) and MD(m+1) for every
+ *       target MD(m) where the highest top of MD(0) ~ MD(m) changes, which is
+ *       where the entries of MD(m) end. They can include an MD whose entries do
+ *       not change. Otherwise, every MD is reported
  * \note The MDs do not include the MD of entry i+1 if entry i+1 selects TOR
  *       and software also gives entry i a new address
  */
