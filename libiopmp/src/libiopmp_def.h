@@ -37,7 +37,7 @@
  */
 struct iopmp_operations_override {
     /**************************************************************************/
-    /* Operations on the registers chapters 2 to 4 make mandatory             */
+    /* Operations independent of SRCMD_FMT and MDCFG_FMT                      */
     /**************************************************************************/
     /** Lock the number of priority entries. */
     void (*lock_prio_entry_num)(IOPMP_t *iopmp);
