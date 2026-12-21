@@ -1020,7 +1020,7 @@ enum iopmp_error iopmp_set_stall_violation_en(IOPMP_t *iopmp, bool *enable)
         return IOPMP_ERR_NOT_ALLOWED;
     }
 
-    /* If HWCFG2.stall_en=1, this operation is mandatory */
+    /* Even if HWCFG2.stall_en=1, ERR_CFG.stall_violation_en can be hardwired */
     if ((iopmp->ops_override != NULL) &&
         (iopmp->ops_override->set_stall_violation_en != NULL)) {
         ret = iopmp->ops_override->set_stall_violation_en(iopmp, enable);
