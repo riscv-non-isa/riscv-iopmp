@@ -32,6 +32,10 @@ static void mdcfg_log_start(void)
 static uintptr_t watch_addr = UINTPTR_MAX;
 static uint32_t watch_hits;
 
+/* Bits that io_write32() clears in writes to this address, as if hardwired */
+static uintptr_t hardwire_addr = UINTPTR_MAX;
+static uint32_t hardwire_zero_bits;
+
 /* Override libiopmp IO functions */
 uint32_t io_read32(uintptr_t addr)
 {
@@ -42,6 +46,8 @@ void io_write32(uintptr_t addr, uint32_t val)
 {
     if (addr == watch_addr)
         watch_hits++;
+    if (addr == hardwire_addr)
+        val &= ~hardwire_zero_bits;
     if (mdcfg_log_on && (addr >= MDCFG_TABLE_BASE_OFFSET) &&
         (addr < MDCFG_TABLE_BASE_OFFSET + (4 * IOPMP_MAX_MD_NUM)) &&
         (mdcfg_log_len < MDCFG_LOG_MAX)) {
@@ -3035,6 +3041,37 @@ int main(void)
     entries[3].prient_flag = IOPMP_PRIENT_NON_PRIORITY;
     FAIL_IF(iopmp_set_entries(&iopmp, &entries[3], 15, 1) != IOPMP_ERR_INVALID_PRIORITY);
     FAIL_IF(iopmp_set_entries(&iopmp, &entries[3], 16, 1) != IOPMP_OK);
+    END_TEST();
+
+    START_TEST("Report an ENTRY_CFG that the IOPMP does not take as written");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    /* ENTRY_CFG(0).x is hardwired to 0, although no_x and xinr are 0 */
+    hardwire_addr = iopmp_dev.reg_file.entryoffset.offset + ENTRY_CFG;
+    hardwire_zero_bits = IOPMP_ENTRY_X;
+    entries[4] = entries[1];    /* RX */
+    entries[5] = entries[0];    /* RW */
+    ret = iopmp_set_entries(&iopmp, &entries[4], 0, 2);
+    hardwire_addr = UINTPTR_MAX;
+    FAIL_IF(ret != IOPMP_ERR_ILLEGAL_VALUE);
+    /* Entry 0 keeps what the IOPMP took, and entry 1 is still written */
+    FAIL_IF(iopmp_get_entries(&iopmp, rb_entries, 0, 2) != IOPMP_OK);
+    FAIL_IF(iopmp_entry_get_cfg(&rb_entries[0]) !=
+            (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
+    FAIL_IF(iopmp_entry_get_cfg(&rb_entries[1]) != entries[5].cfg);
+    END_TEST();
+
+    START_TEST("Do not report ENTRY_CFG fields that have no effect");
+    /* no_w and xinr let the IOPMP hardwire w and x to 0 */
+    cfg.no_w = true;
+    cfg.xinr = true;
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    entries[4].cfg = IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_RWX;
+    FAIL_IF(iopmp_set_entry(&iopmp, &entries[4], 0) != IOPMP_OK);
+    FAIL_IF(iopmp_get_entry(&iopmp, rb_entries, 0) != IOPMP_OK);
+    FAIL_IF(iopmp_entry_get_cfg(&rb_entries[0]) !=
+            (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
+    cfg.no_w = false;
+    cfg.xinr = false;
     END_TEST();
 
     START_TEST("Write and read back entries through a MD");
