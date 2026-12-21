@@ -2382,8 +2382,9 @@ enum iopmp_error iopmp_encode_entry(IOPMP_t *iopmp, struct iopmp_entry *entries,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp is not SRCMD_FMT=2 &
  *         MDCFG_FMT=1 with HWCFG3.md_entry_num=0 (K=1)
- * \retval IOPMP_ERR_INVALID_PARAMETER if \p entry_array is NULL or
- *         \p num_entry is zero
+ * \retval IOPMP_ERR_INVALID_PARAMETER if \p entry_array is NULL,
+ *         \p num_entry is zero, or an entry sets an ENTRY_CFG bit the IOPMP
+ *         does not implement
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if the range exceeds the implemented
  *         entries, or reaches past the MD each of them belongs to
  * \retval IOPMP_ERR_INVALID_PRIORITY if an entry is on the wrong side of
@@ -2419,8 +2420,9 @@ enum iopmp_error iopmp_set_entries_with_md_permission(
  * \param[in] num_entry         The number of entries to be set
  *
  * \retval IOPMP_OK on success
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL or
- *         \p num_entry is 0
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL,
+ *         \p num_entry is 0, or an entry sets an ENTRY_CFG bit the IOPMP does
+ *         not implement
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx, \p idx_start or
  *         \p num_entry is out of bounds
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid
@@ -2443,8 +2445,9 @@ enum iopmp_error iopmp_set_entries_to_md(IOPMP_t *iopmp, uint32_t mdidx,
  * \param[in] idx               The local index of entry in target MD
  *
  * \retval IOPMP_OK on success
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL or
- *         \p num_entry is 0
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL,
+ *         \p num_entry is 0, or an entry sets an ENTRY_CFG bit the IOPMP does
+ *         not implement
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx, \p idx_start or
  *         \p num_entry is out of bounds
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid
@@ -2550,8 +2553,9 @@ enum iopmp_error iopmp_get_entry(IOPMP_t *iopmp, struct iopmp_entry *entry,
  * \param[in] num_entry         The number of entries to be written
  *
  * \retval IOPMP_OK on success
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL or
- *         \p num_entry is 0
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL,
+ *         \p num_entry is 0, or an entry sets an ENTRY_CFG bit the IOPMP does
+ *         not implement
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p idx_start or \p num_entry is out
  *         of bounds
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid
@@ -2577,8 +2581,9 @@ enum iopmp_error iopmp_set_entries(IOPMP_t *iopmp,
  * \param[in] idx               The global start index of target entries
  *
  * \retval IOPMP_OK on success
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL or
- *         \p num_entry is 0
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL,
+ *         \p num_entry is 0, or an entry sets an ENTRY_CFG bit the IOPMP does
+ *         not implement
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p idx_start or \p num_entry is out
  *         of bounds
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid

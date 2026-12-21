@@ -2554,8 +2554,9 @@ static bool check_entry_idx_range(IOPMP_t *iopmp, uint32_t idx_start,
  * \param[in] num_entry         The number of entries to be written
  *
  * \retval IOPMP_OK if the range can be written
- * \retval IOPMP_ERR_INVALID_PARAMETER if \p entry_array is NULL or
- *         \p num_entry is zero
+ * \retval IOPMP_ERR_INVALID_PARAMETER if \p entry_array is NULL,
+ *         \p num_entry is zero, or an entry sets an ENTRY_CFG bit the IOPMP
+ *         does not implement
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if the range exceeds the implemented
  *         entries
  * \retval IOPMP_ERR_INVALID_PRIORITY if an entry is on the wrong side of
@@ -2570,6 +2571,8 @@ static enum iopmp_error check_set_entries(
     IOPMP_t *iopmp, const struct iopmp_entry *entry_array,
     uint32_t idx_start, uint32_t num_entry)
 {
+    uint32_t implemented = IOPMP_ENTRY_RWX | IOPMP_ENTRY_A_MASK;
+
     if ((entry_array == NULL) || (num_entry == 0U)) {
         return IOPMP_ERR_INVALID_PARAMETER;
     }
@@ -2586,6 +2589,19 @@ static enum iopmp_error check_set_entries(
     /* Check if desired entries have been locked by ENTRYLCK.f */
     if (idx_start < iopmp->entrylck_f) {
         return IOPMP_ERR_REG_IS_LOCKED;
+    }
+
+    /* ENTRY_CFG bits that are not implemented must be zero on write */
+    if (iopmp->peis == 1U) {
+        implemented |= IOPMP_ENTRY_SIE_MASK;
+    }
+    if (iopmp->pees == 1U) {
+        implemented |= IOPMP_ENTRY_SEE_MASK;
+    }
+    for (uint32_t i = 0; i < num_entry; i++) {
+        if ((entry_array[i].cfg & ~implemented) != 0U) {
+            return IOPMP_ERR_INVALID_PARAMETER;
+        }
     }
 
     return IOPMP_OK;
