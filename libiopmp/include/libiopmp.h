@@ -23,6 +23,8 @@
 
 /** The highest number of MDs that an IOPMP instance can implement */
 #define IOPMP_MD_NUM_MAX            63U
+/** The highest number of entries that an IOPMP instance can implement */
+#define IOPMP_ENTRY_NUM_MAX         65535U
 
 /******************************************************************************/
 /* libiopmp data structure.                                                   */
@@ -1549,7 +1551,8 @@ enum iopmp_error iopmp_lock_md(IOPMP_t *iopmp, uint64_t *mds, bool mdlck_lock);
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_INVALID_PARAMETER if \p md_num is NULL
- * \retval IOPMP_ERR_OUT_OF_BOUNDS if value of \p md_num is out of bounds
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if value of \p md_num is above
+ *         IOPMP_MD_NUM_MAX
  * \retval IOPMP_ERR_REG_IS_LOCKED if MDCFGLCK has already been locked
  * \retval IOPMP_ERR_NOT_ALLOWED if \p md_num is not monotonically increased
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement MDCFG table
@@ -1594,7 +1597,8 @@ enum iopmp_error iopmp_get_locked_mdcfg_num(IOPMP_t *iopmp, uint32_t *md_num);
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_INVALID_PARAMETER if \p entry_num is NULL
- * \retval IOPMP_ERR_OUT_OF_BOUNDS if value of \p entry_num is out of bounds
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if value of \p entry_num is above
+ *         IOPMP_ENTRY_NUM_MAX
  * \retval IOPMP_ERR_REG_IS_LOCKED if ENTRYLCK has already been locked
  * \retval IOPMP_ERR_NOT_ALLOWED if value of \p entry_num is not monotonically
  *         increased
