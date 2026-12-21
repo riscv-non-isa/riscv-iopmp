@@ -2932,6 +2932,27 @@ int main(void)
     FAIL_IF(iopmp_get_md_entry_association_affected_mds(&iopmp, CFG_MD_NUM, &val_u32, 1, &val_u64) != IOPMP_ERR_OUT_OF_BOUNDS);
     END_TEST();
 
+    START_TEST("Set MD/entry association above an overlap that MDCFGLCK locks");
+    {
+        /* MD(2) overlaps MD(0), and MDCFG(3).t is below MDCFG(2).t */
+        uint32_t tops[4] = {30, 10, 40, 0};
+        uint32_t num_entries[2] = {10, 5};
+
+        FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+        FAIL_IF(libiopmp_setup_preinit_mdcfg(&iopmp, tops, 4) != IOPMP_OK);
+        val_u32 = 4;
+        FAIL_IF(iopmp_lock_mdcfg(&iopmp, &val_u32, false) != IOPMP_OK);
+        FAIL_IF(iopmp_get_md_entry_association_affected_mds(&iopmp, 4, num_entries, 2, &val_u64) != IOPMP_OK);
+        FAIL_IF(val_u64 != 0x70);
+        FAIL_IF(iopmp_set_md_entry_association_multi(&iopmp, 4, num_entries, 2) != IOPMP_OK);
+        FAIL_IF(read_register(&iopmp_dev, MDCFG_TABLE_BASE_OFFSET + (4 * 4), 4) != 50);
+        ret = iopmp_get_md_entry_association(&iopmp, 4, &val_u32, &val_u32_2);
+        FAIL_IF(ret != IOPMP_OK || val_u32 != 40 || val_u32_2 != 10);
+        ret = iopmp_get_md_entry_association(&iopmp, 5, &val_u32, &val_u32_2);
+        FAIL_IF(ret != IOPMP_OK || val_u32 != 50 || val_u32_2 != 5);
+    }
+    END_TEST();
+
     START_TEST("Lock MDCFG and reject a later change");
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     FAIL_IF(program_full_mdcfg_table(&iopmp) != 0);
