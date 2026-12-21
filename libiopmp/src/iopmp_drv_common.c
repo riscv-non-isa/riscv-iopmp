@@ -153,7 +153,7 @@ __attribute__((weak)) void io_write32(uintptr_t addr, uint32_t val)
     #define IOPMP_MDCFGLCK_L_SHIFT              0U
     #define IOPMP_MDCFGLCK_L_MASK               GENMASK_32(0U, 0U)
     #define IOPMP_MDCFGLCK_F_SHIFT              1U
-    #define IOPMP_MDCFGLCK_F_MASK               GENMASK_32(7U, 1U)
+    #define IOPMP_MDCFGLCK_F_MASK               GENMASK_32(6U, 1U)
 
 #define IOPMP_ENTRYLCK_BASE                     0x004CU
     #define IOPMP_ENTRYLCK_L_SHIFT              0U
