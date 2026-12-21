@@ -310,7 +310,10 @@ struct iopmp_err_report {
     uint64_t addr;
     /** Errored RRID */
     uint32_t rrid;
-    /** Indicates the index pointing to the entry that catches the violation */
+    /**
+     * Indicates the index pointing to the entry that catches the violation.
+     * See iopmp_err_report_get_eid() for when it is not one
+     */
     uint32_t eid;
     /** Indicated the transaction type of the first captured violation */
     uint32_t ttype;
@@ -1077,6 +1080,11 @@ static inline uint32_t iopmp_err_report_get_rrid(IOPMP_ERR_REPORT_t *err_report)
  * \param[in] err_report        The pointer to the error report
  *
  * \return The index pointing to the entry that catches the violation
+ *
+ * \note The value is ERR_REQID.eid as read: invalid if no entry is hit, such
+ *       as IOPMP_ETYPE_NOT_HIT or IOPMP_ETYPE_UNKNOWN_RRID, 0xFFFF if
+ *       ERR_REQID.eid is not implemented, and any one of the matched
+ *       non-priority entries if several match
  */
 static inline uint32_t iopmp_err_report_get_eid(IOPMP_ERR_REPORT_t *err_report)
 {
