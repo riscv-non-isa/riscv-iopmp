@@ -1915,7 +1915,9 @@ static bool md_ranges_overlap(const uint16_t *tops, uint32_t md_num)
  *
  * Read the MDCFG table into \p tops, and put the table after the update into
  * \p next_tops. The new tops of the given MDs follow from \p num_entries, and
- * the other MDs keep their tops.
+ * the other MDs keep their tops. A top that MDCFGLCK.f locks below the top of
+ * a lower MD is taken as the highest top so far, which keeps the entries of
+ * every MD, because software cannot remove such an overlap.
  *
  * \param[in] iopmp             The IOPMP instance
  * \param[in] mdidx_start       The start index of target MDs
@@ -1939,6 +1941,9 @@ static enum iopmp_error prepare_md_entry_tops(IOPMP_t *iopmp,
 
     for (uint32_t m = 0; m < iopmp->md_num; m++) {
         get_md_entry_top(iopmp, m, &top);
+        if ((m > 0U) && (m < iopmp->mdcfglck_f) && (top < tops[m - 1U])) {
+            top = tops[m - 1U];
+        }
         tops[m] = (uint16_t)top;
         next_tops[m] = tops[m];
     }
