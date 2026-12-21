@@ -1810,7 +1810,7 @@ enum iopmp_error iopmp_mfr_get_sv_window(IOPMP_t *iopmp, uint16_t *svi,
 
 /**
  * \brief Lock SRCMD_EN(rrid), SRCMD_ENH(rrid), SRCMD_R(rrid), SRCMD_RH(rrid),
- * SRCMD_W(rrid), and SRCMD_WH(rrid) if any
+ * SRCMD_W(rrid), SRCMD_WH(rrid), SRCMD_X(rrid), and SRCMD_XH(rrid) if any
  *
  * \param[in] iopmp             The IOPMP instance to be set
  * \param[in] rrid              The RRID to be locked
@@ -1825,7 +1825,8 @@ enum iopmp_error iopmp_lock_srcmd_table_fmt_0(IOPMP_t *iopmp, uint32_t rrid);
 
 /**
  * \brief Check if SRCMD_EN(rrid), SRCMD_ENH(rrid), SRCMD_R(rrid),
- * SRCMD_RH(rrid), SRCMD_W(rrid), and SRCMD_WH(rrid) if any, have been locked
+ * SRCMD_RH(rrid), SRCMD_W(rrid), SRCMD_WH(rrid), SRCMD_X(rrid), and
+ * SRCMD_XH(rrid) if any, have been locked
  *
  * \param[in] iopmp             The IOPMP instance to be got
  * \param[in] rrid              The RRID to be got
