@@ -3239,7 +3239,7 @@ int main(void)
 
     START_TEST("Lock entries with invalid arguments");
     FAIL_IF(iopmp_lock_entries(&iopmp, NULL, false) != IOPMP_ERR_INVALID_PARAMETER);
-    val_u32 = CFG_ENTRY_NUM + 1;
+    val_u32 = IOPMP_ENTRY_NUM_MAX + 1U;
     FAIL_IF(iopmp_lock_entries(&iopmp, &val_u32, false) != IOPMP_ERR_OUT_OF_BOUNDS);
     END_TEST();
 

@@ -646,7 +646,8 @@ enum iopmp_error iopmp_lock_mdcfg(IOPMP_t *iopmp, uint32_t *md_num, bool lock)
         return IOPMP_OK;                /* MDCFGLCK is already what we want */
     }
 
-    if (mdcfglck_f > iopmp->md_num) {
+    /* f >= md_num locks every MDCFG, so take any f that MDCFGLCK.f holds */
+    if (mdcfglck_f > IOPMP_MD_NUM_MAX) {
         return IOPMP_ERR_OUT_OF_BOUNDS;
     }
 
@@ -722,7 +723,8 @@ enum iopmp_error iopmp_lock_entries(IOPMP_t *iopmp, uint32_t *entry_num,
         return IOPMP_OK;                /* ENTRYLCK is already what we want */
     }
 
-    if (entry_num_req > iopmp->entry_num) {
+    /* f >= entry_num locks every entry, so take any f that ENTRYLCK.f holds */
+    if (entry_num_req > IOPMP_ENTRY_NUM_MAX) {
         return IOPMP_ERR_OUT_OF_BOUNDS;
     }
 
