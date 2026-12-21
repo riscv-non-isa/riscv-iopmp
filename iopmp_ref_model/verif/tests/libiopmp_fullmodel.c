@@ -4109,6 +4109,25 @@ int main(void)
     FAIL_IF(ret != IOPMP_ERR_NOT_AVAILABLE);
     END_TEST();
 
+    START_TEST("Lock with an f above the number of MDs or entries");
+    cfg.md_num = 8;
+    FAIL_IF(reset_iopmp(&iopmp_dev, &cfg) != 0);
+    iopmp_dev.reg_file.mdcfglck.f = 20;
+    iopmp_dev.reg_file.entrylck.f = 1000;
+    memset(&iopmp, 0, sizeof(iopmp));
+    FAIL_IF(iopmp_init(&iopmp, 0, IOPMP_SRCMD_FMT_0, IOPMP_MDCFG_FMT_0,
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    val_u32 = IOPMP_MD_NUM_MAX;
+    FAIL_IF(iopmp_lock_mdcfg(&iopmp, &val_u32, true) != IOPMP_OK);
+    FAIL_IF(iopmp_dev.reg_file.mdcfglck.f != IOPMP_MD_NUM_MAX);
+    FAIL_IF(iopmp_dev.reg_file.mdcfglck.l != 1);
+    val_u32 = IOPMP_ENTRY_NUM_MAX;
+    FAIL_IF(iopmp_lock_entries(&iopmp, &val_u32, true) != IOPMP_OK);
+    FAIL_IF(iopmp_dev.reg_file.entrylck.f != IOPMP_ENTRY_NUM_MAX);
+    FAIL_IF(iopmp_dev.reg_file.entrylck.l != 1);
+    cfg.md_num = CFG_MD_NUM;
+    END_TEST();
+
     START_TEST("Initialize with a model no compiled-in driver claims");
     reset_iopmp(&iopmp_dev, &cfg);
     /* No entry of iopmp_drivers[] claims a reserved SRCMD_FMT */
