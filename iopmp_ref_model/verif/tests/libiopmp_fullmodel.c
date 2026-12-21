@@ -3043,6 +3043,22 @@ int main(void)
     FAIL_IF(iopmp_set_entries(&iopmp, &entries[3], 16, 1) != IOPMP_OK);
     END_TEST();
 
+    START_TEST("Reject an ENTRY_CFG bit that the IOPMP does not implement");
+    cfg.peis = false;
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    entries[4] = entries[0];
+    entries[5] = entries[0];
+    /* sire needs HWCFG2.peis, and bit 11 is reserved */
+    entries[5].cfg = entries[0].cfg | IOPMP_ENTRY_SIRE;
+    FAIL_IF(iopmp_set_entries(&iopmp, &entries[4], 0, 2) != IOPMP_ERR_INVALID_PARAMETER);
+    entries[5].cfg = entries[0].cfg | ((uint32_t)1U << 11);
+    FAIL_IF(iopmp_set_entries(&iopmp, &entries[4], 0, 2) != IOPMP_ERR_INVALID_PARAMETER);
+    /* Nothing of the range is written */
+    FAIL_IF(iopmp_get_entry(&iopmp, rb_entries, 0) != IOPMP_OK);
+    FAIL_IF(iopmp_entry_get_cfg(&rb_entries[0]) != 0U);
+    cfg.peis = true;
+    END_TEST();
+
     START_TEST("Report an ENTRY_CFG that the IOPMP does not take as written");
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     /* ENTRY_CFG(0).x is hardwired to 0, although no_x and xinr are 0 */
