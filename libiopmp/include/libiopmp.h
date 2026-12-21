@@ -1454,8 +1454,9 @@ enum iopmp_error iopmp_transactions_are_resumed(IOPMP_t *iopmp, bool polling,
  *
  * \note The probe stalls the transactions of the selected MDs for as long as
  *       it runs. Call it while that is acceptable, typically before
- *       HWCFG0.enable is set. If ERR_CFG.stall_violation_en is 1, the stalled
- *       transactions fault rather than wait.
+ *       HWCFG0.enable is set. If ERR_CFG.stall_violation_en is 1, a stalled
+ *       transaction that the IOPMP cannot accommodate faults rather than
+ *       waits.
  */
 enum iopmp_error iopmp_probe_stall_by_md(IOPMP_t *iopmp, uint64_t *mds);
 
