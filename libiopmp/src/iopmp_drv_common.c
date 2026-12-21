@@ -970,8 +970,18 @@ enum iopmp_error generic_set_entries(IOPMP_t *iopmp,
                                      const struct iopmp_entry *entry_array,
                                      uint32_t idx_start, uint32_t num_entry)
 {
+    enum iopmp_error ret = IOPMP_OK;
     uintptr_t e = get_addr_of_entry(iopmp, idx_start);
+    uint32_t ignored = 0U;
     uint32_t i;
+
+    /* HWCFG3 lets these fields be hardwired to 0, as they have no effect */
+    if (iopmp->no_w == 1U) {
+        ignored |= IOPMP_ENTRY_W | IOPMP_ENTRY_SIWE | IOPMP_ENTRY_SEWE;
+    }
+    if ((iopmp->xinr == 1U) || (iopmp->no_x == 1U)) {
+        ignored |= IOPMP_ENTRY_X | IOPMP_ENTRY_SIXE | IOPMP_ENTRY_SEXE;
+    }
 
     for (i = 0; i < num_entry; i++) {
         io_write32(e + IOPMP_ENTRY_CFG_BASE, 0);
@@ -983,10 +993,16 @@ enum iopmp_error generic_set_entries(IOPMP_t *iopmp,
         }
         io_write32(e + IOPMP_ENTRY_CFG_BASE, entry_array[i].cfg);
 
+        /* ENTRY_CFG is WARL. Go on, so that no TOR pair is left half written */
+        if (((io_read32(e + IOPMP_ENTRY_CFG_BASE) ^ entry_array[i].cfg) &
+             ~ignored) != 0U) {
+            ret = IOPMP_ERR_ILLEGAL_VALUE;
+        }
+
         e += IOPMP_ENTRY_STRIDE;
     }
 
-    return IOPMP_OK;
+    return ret;
 }
 
 void generic_get_entries(IOPMP_t *iopmp, struct iopmp_entry *entry_array,

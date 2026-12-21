@@ -525,7 +525,9 @@ enum iopmp_error generic_resume_transactions(IOPMP_t *iopmp, bool polling);
  * \param[in] idx_start         The global start index of target entries
  * \param[in] num_entry         The number of entries to be written
  *
- * \return IOPMP_OK
+ * \retval IOPMP_OK if successes
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if a written ENTRY_CFG does not match the
+ *         actual value
  */
 enum iopmp_error generic_set_entries(IOPMP_t *iopmp,
                                      const struct iopmp_entry *entry_array,

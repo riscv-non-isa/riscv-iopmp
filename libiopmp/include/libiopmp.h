@@ -2390,8 +2390,8 @@ enum iopmp_error iopmp_encode_entry(IOPMP_t *iopmp, struct iopmp_entry *entries,
  *         HWCFG2.prio_entry
  * \retval IOPMP_ERR_REG_IS_LOCKED if an entry has been locked by ENTRYLCK.f,
  *         or its MD by MDLCK
- * \retval IOPMP_ERR_ILLEGAL_VALUE if a written SRCMD_PERM(H) does not match
- *         the actual value
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if a written SRCMD_PERM(H) or ENTRY_CFG
+ *         does not match the actual value
  *
  * \note At K=1 entry i is the only entry of MD i, so the permissions of that
  *       MD can be written with the entry. entry->private_data holds
@@ -2426,6 +2426,8 @@ enum iopmp_error iopmp_set_entries_with_md_permission(
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid
  * \retval IOPMP_ERR_REG_IS_LOCKED if entries from \p idx_start have been locked
  *         by ENTRYLCK.f
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if a written ENTRY_CFG does not match the
+ *         actual value. See iopmp_set_entries()
  */
 enum iopmp_error iopmp_set_entries_to_md(IOPMP_t *iopmp, uint32_t mdidx,
                                          const struct iopmp_entry *entry_array,
@@ -2448,6 +2450,8 @@ enum iopmp_error iopmp_set_entries_to_md(IOPMP_t *iopmp, uint32_t mdidx,
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid
  * \retval IOPMP_ERR_REG_IS_LOCKED if entries from \p idx_start have been locked
  *         by ENTRYLCK.f
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if the written ENTRY_CFG does not match the
+ *         actual value
  */
 static inline
 enum iopmp_error iopmp_set_entry_to_md(IOPMP_t *iopmp, uint32_t mdidx,
@@ -2553,6 +2557,13 @@ enum iopmp_error iopmp_get_entry(IOPMP_t *iopmp, struct iopmp_entry *entry,
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid
  * \retval IOPMP_ERR_REG_IS_LOCKED if entries from \p idx_start have been locked
  *         by ENTRYLCK.f
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if a written ENTRY_CFG does not match the
+ *         actual value
+ *
+ * \note ENTRY_CFG is WARL. The call writes every entry, so that no TOR pair is
+ *       left half written, and an entry that reads back differently keeps the
+ *       value the IOPMP took. Fields that HWCFG3.no_w, xinr, or no_x leaves
+ *       without effect are not checked
  */
 enum iopmp_error iopmp_set_entries(IOPMP_t *iopmp,
                                    const struct iopmp_entry *entry_array,
@@ -2573,6 +2584,8 @@ enum iopmp_error iopmp_set_entries(IOPMP_t *iopmp,
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid
  * \retval IOPMP_ERR_REG_IS_LOCKED if entries from \p idx_start have been locked
  *         by ENTRYLCK.f
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if the written ENTRY_CFG does not match the
+ *         actual value
  */
 static inline
 enum iopmp_error iopmp_set_entry(IOPMP_t *iopmp,
