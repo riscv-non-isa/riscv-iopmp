@@ -79,9 +79,8 @@ struct iopmp_instance {
     uint16_t entrylck_f;
 
     /**
-     * Cache of {ERR_MSIADDRH, ERR_MSIADDR}. If HWCFG0.addrh_en=0, this member
-     * contains bits 33 to 2 of the MSI address. If HWCFG0.addrh_en=1, this
-     * member contains bits 63 to 0 of the MSI address
+     * Cache of the MSI address in {ERR_MSIADDRH, ERR_MSIADDR}, as a byte
+     * address. If HWCFG0.addrh_en=0, ERR_MSIADDR holds its bits 33 to 2
      */
     uint64_t msiaddr64;
     /** Cache of ERR_CFG.msidata */
@@ -1675,10 +1674,8 @@ enum iopmp_error iopmp_set_msi_sel(IOPMP_t *iopmp, bool *enable);
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support MSI
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p msiaddr64 is NULL
  *
- * \note If HWCFG0.addrh_en=0, the \p msiaddr64 contains bits 33 to 2 of the MSI
- *       address
- * \note If HWCFG0.addrh_en=1, the \p msiaddr64 contains bits 63 to 0 of the MSI
- *       address
+ * \note \p msiaddr64 is a byte address. If HWCFG0.addrh_en=0, ERR_MSIADDR
+ *       holds its bits 33 to 2
  */
 enum iopmp_error iopmp_get_msi_addr(IOPMP_t *iopmp, uint64_t *msiaddr64);
 
@@ -1698,15 +1695,16 @@ enum iopmp_error iopmp_get_msi_data(IOPMP_t *iopmp, uint16_t *msidata);
  * \brief Set address and data of message-signaled interrupts
  *
  * \param[in] iopmp             The IOPMP instance to be set
- * \param[in,out] msiaddr64     Input 64-bit MSI address. Output WARL value
+ * \param[in,out] msiaddr64     Input 64-bit MSI byte address. Output WARL
+ *                              value
  * \param[in,out] msidata       Input 11-bit MSI data. Output WARL value
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p msiaddr64 or \p msidata is
  *         NULL
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support MSI, or
- *         \p msiaddr64 has high-32 bit but IOPMP does not support addrh_en,
- *         or \p msidata is out-of-bounds
+ *         HWCFG0.addrh_en=0 and \p msiaddr64 is above 0x3FFFFFFFF, or
+ *         \p msidata is out-of-bounds
  * \retval IOPMP_ERR_REG_IS_LOCKED if ERR_CFG.l=1
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written values do not match the
  *         actual values. The actual values are output in \p msiaddr64 and
