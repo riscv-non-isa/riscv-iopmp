@@ -269,6 +269,7 @@ int main(void)
     START_TEST("A refused range leaves SRCMD_PERM(H) untouched");
     {
         struct iopmp_entry bad = {0};
+        struct iopmp_entry pair[2];
         uint32_t idx = 40;
 
         bad.addr = 0xB0000000 >> 2;
@@ -276,8 +277,10 @@ int main(void)
         bad.private_data = 0x3;
 
         /* Past the last MD: entry 40 exists but MD 63 and beyond do not */
+        pair[0] = bad;
+        pair[1] = bad;
         FAIL_IF(read_srcmd_perm_64(CFG_MD_NUM - 1) != 0);
-        FAIL_IF(iopmp_set_entries_with_md_permission(&iopmp, &bad,
+        FAIL_IF(iopmp_set_entries_with_md_permission(&iopmp, pair,
                                                      CFG_MD_NUM - 1, 2) !=
                 IOPMP_ERR_OUT_OF_BOUNDS);
         FAIL_IF(read_srcmd_perm_64(CFG_MD_NUM - 1) != 0);
