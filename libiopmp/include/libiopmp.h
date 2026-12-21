@@ -1900,7 +1900,8 @@ enum iopmp_error iopmp_get_rrid_md_association(IOPMP_t *iopmp, uint32_t rrid,
  * \param[in] mds_clr           The desired MDs to be disassociated with \p rrid
  * \param[out] mds              The pointer to an integer to store WARL value of
  *                              SRCMD_EN.md after setting
- * \param[in] lock              Set 1 to lock SRCMD_EN[rrid]
+ * \param[in] lock              Set 1 to lock SRCMD_EN[rrid], and with SPS also
+ *                              SRCMD_R/RH/W/WH/X/XH[rrid]
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp SRCMD_FMT!=0
@@ -2003,7 +2004,8 @@ void iopmp_set_srcmd_perm_cfg_nocheck(IOPMP_SRCMD_PERM_CFG_t *cfg,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SPS extension
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mds is out of bounds
- * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l
+ * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
+ *         a selected MD has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
  *         actual values
  */
@@ -2040,7 +2042,8 @@ enum iopmp_error iopmp_sps_get_rrid_md_read(IOPMP_t *iopmp, uint32_t rrid,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SPS extension
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mds is out of bounds
- * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l
+ * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
+ *         a selected MD has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
  *         actual values
  */
@@ -2077,7 +2080,8 @@ enum iopmp_error iopmp_sps_get_rrid_md_write(IOPMP_t *iopmp, uint32_t rrid,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SPS extension
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mds is out of bounds
- * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l
+ * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
+ *         a selected MD has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
  *         actual values
  */
@@ -2123,7 +2127,8 @@ enum iopmp_error iopmp_sps_get_rrid_md_insn_fetch(IOPMP_t *iopmp, uint32_t rrid,
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SPS extension
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mds_r or \p mds_w is
  *         out of bounds
- * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l
+ * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
+ *         a selected MD has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds_r or \p mds_w does
  *         not match the actual values
  */
