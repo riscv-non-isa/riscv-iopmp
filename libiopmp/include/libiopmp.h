@@ -1609,7 +1609,7 @@ enum iopmp_error iopmp_get_locked_mdcfg_num(IOPMP_t *iopmp, uint32_t *md_num);
 enum iopmp_error iopmp_lock_entries(IOPMP_t *iopmp, uint32_t *entry_num,
                                     bool lock);
 /**
- * \brief Lock fields of ERR_CFG register
+ * \brief Lock ERR_CFG, and ERR_MSIADDR and ERR_MSIADDRH if implemented
  *
  * \param[in] iopmp             The IOPMP instance to be set
  *
@@ -1737,6 +1737,7 @@ enum iopmp_error iopmp_get_and_clear_msi_werr(IOPMP_t *iopmp, bool *msi_werr);
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p enable is NULL
+ * \retval IOPMP_ERR_REG_IS_LOCKED if ERR_CFG.l=1
  * \retval IOPMP_ERR_ILLEGAL_VALUE if \p enable can't be written into \p iopmp
  * \retval IOPMP_ERR_NOT_ALLOWED if \p iopmp is stalling transactions, that is,
  *         after iopmp_stall_transactions_by_mds() and before
