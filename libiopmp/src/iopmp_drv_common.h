@@ -220,7 +220,7 @@ enum iopmp_error srcmd_fmt_0_2_set_md_lock(IOPMP_t *iopmp, uint64_t *mds,
 
 /**
  * \brief Lock SRCMD_EN(rrid), SRCMD_ENH(rrid), SRCMD_R(rrid), SRCMD_RH(rrid),
- * SRCMD_W(rrid), and SRCMD_WH(rrid) if any
+ * SRCMD_W(rrid), SRCMD_WH(rrid), SRCMD_X(rrid), and SRCMD_XH(rrid) if any
  *
  * \param[in] iopmp             The IOPMP instance to be set
  * \param[in] rrid              The RRID to be locked
