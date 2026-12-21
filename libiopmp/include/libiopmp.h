@@ -433,7 +433,7 @@ enum iopmp_model {
     /** srcmd_fmt = 2 and mdcfg_fmt = 1 */
     IOPMP_MODEL_9           = 9,
     /** srcmd_fmt = 2 and mdcfg_fmt = 2 */
-    IOPMP_MODEL_RESERVED_10 = 10,
+    IOPMP_MODEL_10          = 10,
     /** srcmd_fmt = 2 and mdcfg_fmt = 3 (reserved) */
     IOPMP_MODEL_RESERVED_11 = 11,
     /** srcmd_fmt = 3 and mdcfg_fmt = 0 (reserved) */
