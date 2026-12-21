@@ -28,6 +28,10 @@ static void mdcfg_log_start(void)
     mdcfg_log_on = true;
 }
 
+/* Writes to this address that io_write32() counts */
+static uintptr_t watch_addr = UINTPTR_MAX;
+static uint32_t watch_hits;
+
 /* Override libiopmp IO functions */
 uint32_t io_read32(uintptr_t addr)
 {
@@ -36,6 +40,8 @@ uint32_t io_read32(uintptr_t addr)
 
 void io_write32(uintptr_t addr, uint32_t val)
 {
+    if (addr == watch_addr)
+        watch_hits++;
     if (mdcfg_log_on && (addr >= MDCFG_TABLE_BASE_OFFSET) &&
         (addr < MDCFG_TABLE_BASE_OFFSET + (4 * IOPMP_MAX_MD_NUM)) &&
         (mdcfg_log_len < MDCFG_LOG_MAX)) {
@@ -3975,6 +3981,36 @@ int main(void)
                        IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
     FAIL_IF(iopmp_get_granularity(&iopmp) != val_u32);
     FAIL_IF(val_u32 != iopmp_dev.granularity);
+    END_TEST();
+
+    START_TEST("Detect granularity without moving the base of a TOR entry");
+    reset_iopmp(&iopmp_dev, &cfg);
+    /* Entry 0 reads as zero and is the base of TOR entry 1 */
+    configure_entry_n(&iopmp_dev, ENTRY_ADDR, 1, 0x80000000U >> 2, 4);
+    configure_entry_n(&iopmp_dev, ENTRY_CFG, 1, R | W | TOR, 4);
+    watch_addr = iopmp_dev.reg_file.entryoffset.offset + ENTRY_ADDR;
+    watch_hits = 0;
+    ret = iopmp_init(&iopmp, 0, IOPMP_SRCMD_FMT_0, IOPMP_MDCFG_FMT_0,
+                     IOPMP_IMPID_NOT_SPECIFIED);
+    watch_addr = UINTPTR_MAX;
+    FAIL_IF(ret != IOPMP_OK);
+    FAIL_IF(watch_hits != 0);
+    FAIL_IF(iopmp_get_granularity(&iopmp) != iopmp_dev.granularity);
+    END_TEST();
+
+    START_TEST("Do not probe granularity on an entry that holds an address");
+    /* At G=1 an OFF entry reads ENTRY_ADDR bit 0 as zero, but keeps it */
+    cfg.granularity = 8;
+    reset_iopmp(&iopmp_dev, &cfg);
+    for (uint32_t i = 0; i < CFG_ENTRY_NUM; i++)
+        configure_entry_n(&iopmp_dev, ENTRY_ADDR, i, (1U << 29) | 1U, 4);
+    FAIL_IF(iopmp_init(&iopmp, 0, IOPMP_SRCMD_FMT_0, IOPMP_MDCFG_FMT_0,
+                       IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    FAIL_IF(iopmp_get_granularity(&iopmp) != 0U);
+    /* NAPOT shows the bit that a write-back would have cleared */
+    configure_entry_n(&iopmp_dev, ENTRY_CFG, 0, NAPOT, 4);
+    FAIL_IF(read_entry_n(&iopmp_dev, ENTRY_ADDR, 0, 4) != ((1U << 29) | 1U));
+    cfg.granularity = MIN_GRANULARITY;
     END_TEST();
 
     START_TEST("Initialize when every unlocked entry is in use");
