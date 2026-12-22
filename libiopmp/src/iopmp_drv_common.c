@@ -492,6 +492,14 @@ void detect_entry_addr_bits(IOPMP_t *iopmp)
                 continue;
             }
         }
+        /* The base of a TOR entry i+1 is part of its region */
+        if ((i + 1U) < iopmp->entry_num) {
+            if ((io_read32(get_addr_of_entry(iopmp, i + 1U) +
+                           IOPMP_ENTRY_CFG_BASE) & IOPMP_ENTRY_A_MASK) ==
+                IOPMP_ENTRY_A_TOR) {
+                continue;
+            }
+        }
 
         io_write32(entry + IOPMP_ENTRY_ADDR_BASE, 0xFFFFFFFFU);
         val = io_read32(entry + IOPMP_ENTRY_ADDR_BASE);
