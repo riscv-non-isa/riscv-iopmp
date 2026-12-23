@@ -2594,6 +2594,8 @@ enum iopmp_error iopmp_get_entry(IOPMP_t *iopmp, struct iopmp_entry *entry,
  *       left half written, and an entry that reads back differently keeps the
  *       value the IOPMP took. Fields that HWCFG3.no_w, xinr, or no_x leaves
  *       without effect are not checked
+ * \note If the entry after the range is TOR, writing the last entry of the range
+ *       changes the lower bound of the TOR region
  */
 enum iopmp_error iopmp_set_entries(IOPMP_t *iopmp,
                                    const struct iopmp_entry *entry_array,
@@ -2636,6 +2638,8 @@ enum iopmp_error iopmp_set_entry(IOPMP_t *iopmp,
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx is out of bounds
  * \retval IOPMP_ERR_REG_IS_LOCKED if entries in MD \p mdidx have been locked by
  *         ENTRYLCK.f
+ *
+ * \note The last entry may keep its address. See iopmp_clear_entries()
  */
 enum iopmp_error iopmp_clear_entries_in_md(IOPMP_t *iopmp, uint32_t mdidx);
 
@@ -2651,6 +2655,9 @@ enum iopmp_error iopmp_clear_entries_in_md(IOPMP_t *iopmp, uint32_t mdidx);
  *         of bounds
  * \retval IOPMP_ERR_REG_IS_LOCKED if some of entries have been locked by
  *         ENTRYLCK.f
+ *
+ * \note If the entry after the range is TOR, the last entry of the range turns
+ *       OFF but keeps its address, which is the lower bound of the TOR region
  */
 enum iopmp_error iopmp_clear_entries(IOPMP_t *iopmp, uint32_t idx_start,
                                      uint32_t num_entry);

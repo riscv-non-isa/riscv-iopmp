@@ -125,7 +125,10 @@ struct iopmp_operations_override {
     void (*get_entries)(IOPMP_t *iopmp, struct iopmp_entry *entry_array,
                         uint32_t idx_start, uint32_t num_entry);
 
-    /** Clear the values of entry[@idx_start]~entry[@idx_start+@num_entry-1] */
+    /**
+     * Clear the values of entry[@idx_start]~entry[@idx_start+@num_entry-1].
+     * Keep the address of the last one if the entry after it is TOR.
+     */
     void (*clear_entries)(IOPMP_t *iopmp, uint32_t idx_start,
                           uint32_t num_entry);
 

@@ -468,6 +468,19 @@ static void detect_stall_function(IOPMP_t *iopmp)
     }
 }
 
+/* Whether entry idx + 1 is a TOR entry, whose region starts at entry idx */
+static bool is_tor_base(IOPMP_t *iopmp, uint32_t idx)
+{
+    uint32_t cfg = 0U;
+
+    if ((idx + 1U) < iopmp->entry_num) {
+        cfg = io_read32(get_addr_of_entry(iopmp, idx + 1U) +
+                        IOPMP_ENTRY_CFG_BASE);
+    }
+
+    return (cfg & IOPMP_ENTRY_A_MASK) == IOPMP_ENTRY_A_TOR;
+}
+
 void detect_entry_addr_bits(IOPMP_t *iopmp)
 {
     uint64_t val = 0;
@@ -492,13 +505,8 @@ void detect_entry_addr_bits(IOPMP_t *iopmp)
                 continue;
             }
         }
-        /* The base of a TOR entry i+1 is part of its region */
-        if ((i + 1U) < iopmp->entry_num) {
-            if ((io_read32(get_addr_of_entry(iopmp, i + 1U) +
-                           IOPMP_ENTRY_CFG_BASE) & IOPMP_ENTRY_A_MASK) ==
-                IOPMP_ENTRY_A_TOR) {
-                continue;
-            }
+        if (is_tor_base(iopmp, i)) {
+            continue;
         }
 
         io_write32(entry + IOPMP_ENTRY_ADDR_BASE, 0xFFFFFFFFU);
@@ -1034,13 +1042,17 @@ void generic_clear_entries(IOPMP_t *iopmp, uint32_t idx_start,
                            uint32_t num_entry)
 {
     uintptr_t e = get_addr_of_entry(iopmp, idx_start);
+    bool keep_last_addr = is_tor_base(iopmp, idx_start + num_entry - 1U);
     uint32_t i;
 
     for (i = 0; i < num_entry; i++) {
         io_write32(e + IOPMP_ENTRY_CFG_BASE, 0);
-        io_write32(e + IOPMP_ENTRY_ADDR_BASE, 0);
-        if (iopmp->addrh_en == 1U) {
-            io_write32(e + IOPMP_ENTRY_ADDRH_BASE, 0);
+        /* Clearing the base of a TOR entry would extend its region to 0 */
+        if (((i + 1U) < num_entry) || !keep_last_addr) {
+            io_write32(e + IOPMP_ENTRY_ADDR_BASE, 0);
+            if (iopmp->addrh_en == 1U) {
+                io_write32(e + IOPMP_ENTRY_ADDRH_BASE, 0);
+            }
         }
 
         e += IOPMP_ENTRY_STRIDE;
