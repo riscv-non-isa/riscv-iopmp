@@ -3947,6 +3947,20 @@ int main(void)
     FAIL_IF(stat != IOPMP_RRIDSCP_STAT_NOT_STALLED);
     END_TEST();
 
+    START_TEST("Cherry pick a RRID only during a stall");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    val_u32 = 2;
+    FAIL_IF(iopmp_stall_cherry_pick_rrid(&iopmp, &val_u32, true, &stat) != IOPMP_ERR_NOT_ALLOWED);
+    FAIL_IF(iopmp_dev.rrid_stall[2] != 0);
+    /* Stall no MD, so that only the picked RRID is stalled */
+    val_u64 = 0;
+    FAIL_IF(iopmp_stall_transactions_by_mds(&iopmp, &val_u64, false, true) != IOPMP_OK);
+    FAIL_IF(iopmp_stall_cherry_pick_rrid(&iopmp, &val_u32, true, &stat) != IOPMP_OK);
+    FAIL_IF(iopmp_dev.rrid_stall[2] != 1);
+    FAIL_IF(iopmp_resume_transactions(&iopmp, true) != IOPMP_OK);
+    FAIL_IF(iopmp_dev.rrid_stall[2] != 0);
+    END_TEST();
+
     START_TEST("Stall APIs when stalling is unsupported");
     /* RRIDSCP and the stall buffer both depend on the stall feature */
     cfg.stall_en = false;
