@@ -3432,6 +3432,16 @@ int main(void)
     FAIL_IF(entries[1].prient_flag != IOPMP_PRIENT_PRIORITY);
     END_TEST();
 
+    START_TEST("Set a non-priority TOR entry whose base is a priority entry");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    ret = iopmp_encode_entry(&iopmp, entries, 2, 0x1000, 0x1800,
+                             IOPMP_ENTRY_R | IOPMP_ENTRY_NON_PRIO, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_OK || num_encoded != 2);
+    /* Entry 16 is the first non-priority entry */
+    FAIL_IF(iopmp_set_entries(&iopmp, entries, 15, 2) != IOPMP_OK);
+    FAIL_IF(iopmp_set_entries(&iopmp, entries, 14, 2) != IOPMP_ERR_INVALID_PRIORITY);
+    END_TEST();
+
     START_TEST("Reject a TOR region whose top cannot be encoded");
     /* Without ENTRY_ADDRH, ENTRY_ADDR holds tops up to 0x3FFFFFFFC only */
     cfg.addrh_en = false;
