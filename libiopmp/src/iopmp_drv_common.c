@@ -861,8 +861,11 @@ void generic_get_and_clear_msi_werr(IOPMP_t *iopmp, bool *msi_werr)
     err_info = io_read32(iopmp->addr + IOPMP_ERR_INFO_BASE);
     *msi_werr = (EXTRACT_FIELD(err_info, IOPMP_ERR_INFO_MSI_WERR) == 1U);
 
-    /* ERR_INFO.msi_werr is W1C */
-    io_write32(iopmp->addr + IOPMP_ERR_INFO_BASE, IOPMP_ERR_INFO_MSI_WERR_MASK);
+    /* ERR_INFO.msi_werr is W1C. Do not clear an error raised after the read */
+    if (*msi_werr) {
+        io_write32(iopmp->addr + IOPMP_ERR_INFO_BASE,
+                   IOPMP_ERR_INFO_MSI_WERR_MASK);
+    }
 }
 
 enum iopmp_error generic_set_stall_violation_en(IOPMP_t *iopmp, bool *enable)
