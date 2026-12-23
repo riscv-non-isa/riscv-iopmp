@@ -1391,6 +1391,18 @@ static enum iopmp_error set_md_permission_multi_nocheck(
     }
 }
 
+/* Whether SRCMD_PERM(H) value @perm gives permissions only to existing RRIDs */
+static bool check_srcmd_perm_rrid(IOPMP_t *iopmp, uint64_t perm)
+{
+    uint64_t implemented = UINT64_MAX;
+
+    if (iopmp->rrid_num < IOPMP_MAX_RRID_SRCMD_FMT_2) {
+        implemented = ((uint64_t)1 << (2U * (uint32_t)iopmp->rrid_num)) - 1U;
+    }
+
+    return (perm & ~implemented) == 0U;
+}
+
 enum iopmp_error iopmp_set_md_permission_multi(IOPMP_t *iopmp, uint32_t mdidx,
                                                IOPMP_SRCMD_PERM_CFG_t *cfg)
 {
@@ -1406,6 +1418,11 @@ enum iopmp_error iopmp_set_md_permission_multi(IOPMP_t *iopmp, uint32_t mdidx,
 
     if (cfg == NULL) {
         return IOPMP_ERR_INVALID_PARAMETER;
+    }
+
+    if (!check_srcmd_perm_rrid(iopmp,
+                               cfg->srcmd_perm_mask & cfg->srcmd_perm_val)) {
+        return IOPMP_ERR_OUT_OF_BOUNDS;
     }
 
     if ((iopmp->mdlck_md & ((uint64_t)1 << mdidx)) != 0U) {
@@ -2692,6 +2709,12 @@ enum iopmp_error iopmp_set_entries_with_md_permission(
     /* Entry i is the only entry of MD i, so it needs a MD to belong to */
     if (idx_start + num_entry > iopmp->md_num) {
         return IOPMP_ERR_OUT_OF_BOUNDS;
+    }
+
+    for (uint32_t i = 0; i < num_entry; i++) {
+        if (!check_srcmd_perm_rrid(iopmp, entry_array[i].private_data)) {
+            return IOPMP_ERR_OUT_OF_BOUNDS;
+        }
     }
 
     /* MDLCK locks the SRCMD_PERM(H) of a MD */

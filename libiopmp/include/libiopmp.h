@@ -1954,7 +1954,8 @@ enum iopmp_error iopmp_set_md_permission(IOPMP_t *iopmp, uint32_t rrid,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SRCMD table
  *         format 2
- * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx is out of bounds
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx is out of bounds, or \p cfg
+ *         gives a permission to an RRID at or above HWCFG1.rrid_num
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p cfg is NULL
  * \retval IOPMP_ERR_REG_IS_LOCKED if MD( \p mdidx ) has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written permissions in \p cfg do not
@@ -2412,7 +2413,9 @@ enum iopmp_error iopmp_encode_entry(IOPMP_t *iopmp, struct iopmp_entry *entries,
  *         \p num_entry is zero, or an entry sets an ENTRY_CFG bit the IOPMP
  *         does not implement
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if the range exceeds the implemented
- *         entries, or reaches past the MD each of them belongs to
+ *         entries, or reaches past the MD each of them belongs to, or
+ *         private_data gives a permission to an RRID at or above
+ *         HWCFG1.rrid_num
  * \retval IOPMP_ERR_INVALID_PRIORITY if an entry is on the wrong side of
  *         HWCFG2.prio_entry
  * \retval IOPMP_ERR_REG_IS_LOCKED if an entry has been locked by ENTRYLCK.f,
