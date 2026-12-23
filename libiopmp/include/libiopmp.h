@@ -250,7 +250,7 @@ struct iopmp_entry {
      * Additional 64-bit data that can be used in specific model.
      *
      * For example, it can be used as SRCMD_PERM(H) in SRCMD_FMT=2, MDCFG_FMT=1
-     * and HWCFG3.md_entry_num=0 (K=1). In this configuration, each MD has
+     * or 2, and HWCFG3.md_entry_num=0 (K=1). In this configuration, each MD has
      * exactly single entry. User can set SRCMD_PERM(H) and entry in single
      * entry API call.
      *
@@ -2387,7 +2387,7 @@ enum iopmp_error iopmp_set_md_entry_num(IOPMP_t *iopmp, uint32_t *md_entry_num);
  *       won't check the priority on the entry. The OFF entry of a pair of TOR
  *       entries is never checked, as it only holds the base address.
  * \note Currently, the \p private_data is used in a specific model with SRCMD
- *       format 2 and MDCFG format 1 and HWCFG3.md_entry_num=0 configurations.
+ *       format 2, MDCFG format 1 or 2, and HWCFG3.md_entry_num=0.
  *       In this case, the \p private_data encodes {SRCMD_PERM(H) | SRCMD_PERM}
  *       for the entry associated with a single MD.
  */
@@ -2407,7 +2407,7 @@ enum iopmp_error iopmp_encode_entry(IOPMP_t *iopmp, struct iopmp_entry *entries,
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp is not SRCMD_FMT=2 &
- *         MDCFG_FMT=1 with HWCFG3.md_entry_num=0 (K=1)
+ *         MDCFG_FMT=1 or 2 with HWCFG3.md_entry_num=0 (K=1)
  * \retval IOPMP_ERR_INVALID_PARAMETER if \p entry_array is NULL,
  *         \p num_entry is zero, or an entry sets an ENTRY_CFG bit the IOPMP
  *         does not implement

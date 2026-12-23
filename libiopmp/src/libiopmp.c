@@ -2674,8 +2674,7 @@ enum iopmp_error iopmp_set_entries_with_md_permission(
     iopmp_assert(iopmp_is_initialized(iopmp));
 
     /* Only K=1 gives every entry a MD whose SRCMD_PERM(H) it can carry */
-    if (iopmp->srcmd_fmt != IOPMP_SRCMD_FMT_2 ||
-        iopmp->mdcfg_fmt != IOPMP_MDCFG_FMT_1 ||
+    if (!is_k_model(iopmp) || iopmp->srcmd_fmt != IOPMP_SRCMD_FMT_2 ||
         iopmp->md_entry_num != 0U) {
         return IOPMP_ERR_NOT_SUPPORTED;
     }
