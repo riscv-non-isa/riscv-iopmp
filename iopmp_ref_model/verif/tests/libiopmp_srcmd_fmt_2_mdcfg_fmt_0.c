@@ -209,6 +209,25 @@ int main(void)
     FAIL_IF(iopmp_get_entry(&iopmp, &rb_entry, 1) != IOPMP_OK);
     FAIL_IF(rb_entry.addr != entry.addr || rb_entry.cfg != entry.cfg);
     END_TEST();
+
+    START_TEST("Refuse to give permissions to RRIDs that do not exist");
+    cfg.rrid_num = 8;
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    {
+        IOPMP_SRCMD_PERM_CFG_t perm_cfg = {0};
+
+        FAIL_IF(iopmp_set_srcmd_perm_cfg(&perm_cfg, 7, true, true) != IOPMP_OK);
+        FAIL_IF(iopmp_set_srcmd_perm_cfg(&perm_cfg, 8, true, true) != IOPMP_OK);
+        FAIL_IF(iopmp_set_md_permission_multi(&iopmp, 5, &perm_cfg) !=
+                IOPMP_ERR_OUT_OF_BOUNDS);
+        FAIL_IF(read_srcmd_perm_64(5) != 0);
+        /* Clearing the bits of such RRIDs is accepted */
+        IOPMP_SRCMD_PERM_CFG_SET_DIRECT(&perm_cfg, UINT64_MAX, 0x3 << 14);
+        FAIL_IF(iopmp_set_md_permission_multi(&iopmp, 5, &perm_cfg) !=
+                IOPMP_OK);
+        FAIL_IF(read_srcmd_perm_64(5) != (0x3 << 14));
+    }
+    END_TEST();
 #endif
 
     return 0;
