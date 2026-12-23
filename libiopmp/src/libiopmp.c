@@ -2355,10 +2355,8 @@ static uint32_t encode_entry_tor(struct iopmp_entry *entries,
 
     entries[0].cfg  = entry_cfg0;
     entries[0].addr = entry_addr0;
-    entries[0].prient_flag =
-        ((sw_flags & IOPMP_ENTRY_PRIO) != 0U) ? IOPMP_PRIENT_PRIORITY :
-        ((sw_flags & IOPMP_ENTRY_NON_PRIO) != 0U) ? IOPMP_PRIENT_NON_PRIORITY :
-        IOPMP_PRIENT_ANY;
+    /* The OFF base matches nothing, so its priority has no effect */
+    entries[0].prient_flag = IOPMP_PRIENT_ANY;
     entries[0].private_data = private_data;
     entries[1].cfg  = entry_cfg1;
     entries[1].addr = entry_addr1;
