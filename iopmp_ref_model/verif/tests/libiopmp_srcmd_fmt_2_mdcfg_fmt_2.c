@@ -212,6 +212,17 @@ int main(void)
     FAIL_IF(iopmp_get_entry(&iopmp, &rb_entry, 1) != IOPMP_OK);
     FAIL_IF(rb_entry.addr != entry.addr || rb_entry.cfg != entry.cfg);
     END_TEST();
+
+    START_TEST("Programmed K=1 writes SRCMD_PERM(H) together with the entry");
+    val_u32 = 0;    /* K=1 */
+    FAIL_IF(iopmp_set_md_entry_num(&iopmp, &val_u32) != IOPMP_OK);
+    entry.private_data = 0x3;   /* RRID 0 gets read and write */
+    FAIL_IF(iopmp_set_entries_with_md_permission(&iopmp, &entry, 5, 1) !=
+            IOPMP_OK);
+    FAIL_IF(read_srcmd_perm_64(5) != entry.private_data);
+    FAIL_IF(iopmp_get_entry(&iopmp, &rb_entry, 5) != IOPMP_OK);
+    FAIL_IF(rb_entry.addr != entry.addr || rb_entry.cfg != entry.cfg);
+    END_TEST();
 #endif
 
     return 0;
