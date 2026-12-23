@@ -3427,7 +3427,8 @@ int main(void)
     ret = iopmp_encode_entry(&iopmp, entries, 2, 0x1000, 0x1800,
                              IOPMP_ENTRY_R | IOPMP_ENTRY_PRIO, 0, &num_encoded);
     FAIL_IF(ret != IOPMP_OK || num_encoded != 2);
-    FAIL_IF(entries[0].prient_flag != IOPMP_PRIENT_PRIORITY);
+    /* The OFF base of a TOR pair does not carry the flag */
+    FAIL_IF(entries[0].prient_flag != IOPMP_PRIENT_ANY);
     FAIL_IF(entries[1].prient_flag != IOPMP_PRIENT_PRIORITY);
     END_TEST();
 

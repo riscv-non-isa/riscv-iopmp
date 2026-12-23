@@ -2381,7 +2381,8 @@ enum iopmp_error iopmp_set_md_entry_num(IOPMP_t *iopmp, uint32_t *md_entry_num);
  *       IOPMP_ENTRY_NON_PRIO via \p flags parameter. The iopmp_set_entries()
  *       and similar APIs will check the priority on the entry. If the caller
  *       provides neither of them, the iopmp_set_entries() and similar APIs
- *       won't check the priority on the entry.
+ *       won't check the priority on the entry. The OFF entry of a pair of TOR
+ *       entries is never checked, as it only holds the base address.
  * \note Currently, the \p private_data is used in a specific model with SRCMD
  *       format 2 and MDCFG format 1 and HWCFG3.md_entry_num=0 configurations.
  *       In this case, the \p private_data encodes {SRCMD_PERM(H) | SRCMD_PERM}
