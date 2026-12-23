@@ -351,6 +351,20 @@ int main(void)
         }
     }
     END_TEST();
+
+    START_TEST("Refuse entries with permissions for RRIDs that do not exist");
+    cfg.no_w = false;
+    cfg.rrid_num = 8;
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    entries[0].private_data = 0x3 << 14;    /* RRID 7 */
+    entries[1].private_data = 0x3 << 16;    /* RRID 8 */
+    FAIL_IF(iopmp_set_entries_with_md_permission(&iopmp, entries, 5, 2) !=
+            IOPMP_ERR_OUT_OF_BOUNDS);
+    FAIL_IF(read_srcmd_perm_64(5) != 0);
+    FAIL_IF(iopmp_set_entries_with_md_permission(&iopmp, entries, 5, 1) !=
+            IOPMP_OK);
+    FAIL_IF(read_srcmd_perm_64(5) != entries[0].private_data);
+    END_TEST();
 #endif
 
     return 0;
