@@ -3539,6 +3539,21 @@ int main(void)
     FAIL_IF(iopmp_get_and_clear_msi_werr(&iopmp, NULL) != IOPMP_ERR_INVALID_PARAMETER);
     END_TEST();
 
+    START_TEST("Clear the MSI write error flag only if it was read as set");
+    watch_addr = ERR_INFO_OFFSET;
+    watch_hits = 0;
+    ret = iopmp_get_and_clear_msi_werr(&iopmp, &val_bool);
+    watch_addr = UINTPTR_MAX;
+    FAIL_IF(ret != IOPMP_OK);
+    FAIL_IF(val_bool != false);
+    /* A write could clear an error raised after the read */
+    FAIL_IF(watch_hits != 0);
+    iopmp_dev.reg_file.err_info.msi_werr = 1;
+    FAIL_IF(iopmp_get_and_clear_msi_werr(&iopmp, &val_bool) != IOPMP_OK);
+    FAIL_IF(val_bool != true);
+    FAIL_IF(iopmp_dev.reg_file.err_info.msi_werr != 0);
+    END_TEST();
+
     START_TEST("Query the pending interrupt");
     val_bool = true;
     ret = iopmp_check_pending_interrupt(&iopmp, &val_bool);
