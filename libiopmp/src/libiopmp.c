@@ -516,6 +516,8 @@ enum iopmp_error iopmp_probe_stall_by_md(IOPMP_t *iopmp, uint64_t *mds)
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall by RRID
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p rrid does not match the
  *         actual value. The actual value is output via \p rrid
+ * \retval IOPMP_ERR_NOT_ALLOWED if \p op is not a query and \p iopmp is not
+ *         stalling transactions
  */
 static enum iopmp_error set_rridscp_common(IOPMP_t *iopmp, uint32_t *rrid,
                                            enum iopmp_rridscp_op op,
@@ -533,6 +535,11 @@ static enum iopmp_error set_rridscp_common(IOPMP_t *iopmp, uint32_t *rrid,
 
     if (*rrid >= iopmp->rrid_num) {
         return IOPMP_ERR_OUT_OF_BOUNDS;
+    }
+
+    /* RRIDSCP selects RRIDs only between the MDSTALL write and the resume */
+    if ((op != IOPMP_RRIDSCP_OP_QUERY) && (iopmp->is_stalling == 0U)) {
+        return IOPMP_ERR_NOT_ALLOWED;
     }
 
     if ((iopmp->ops_override != NULL) &&

@@ -1473,9 +1473,12 @@ enum iopmp_error iopmp_probe_stall_by_md(IOPMP_t *iopmp, uint64_t *mds);
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall by RRID
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p rrid does not match the
  *         actual value. The actual value is output via \p rrid
+ * \retval IOPMP_ERR_NOT_ALLOWED if \p iopmp is not stalling transactions
  *
  * \note Although this function returns IOPMP_OK, the caller must check \p stat
  *       to determine the state of the operation.
+ * \note To stall only the picked RRIDs, call iopmp_stall_transactions_by_mds()
+ *       with no MD and exempt=false first.
  * \note After RRIDSCP is written, the action to stall desired transactions may
  *       not take effect immediately in some implementations. To determine
  *       whether the action takes effect, one can call
