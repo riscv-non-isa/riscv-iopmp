@@ -3237,6 +3237,26 @@ int main(void)
     FAIL_IF(iopmp_clear_entries_in_md(&iopmp, 2) != IOPMP_OK);
     END_TEST();
 
+    START_TEST("Clear the base of a TOR entry without changing its region");
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    FAIL_IF(program_full_mdcfg_table(&iopmp) != 0);
+    ret = iopmp_encode_entry(&iopmp, entries, 2, 0x80000000, 0x1800,
+                             IOPMP_ENTRY_RW, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_OK || num_encoded != 2);
+    /* The base is the last entry of MD(2), and the TOR entry is in MD(3) */
+    val_u32 = 3 * ENTRY_PER_MD - 1;
+    FAIL_IF(iopmp_set_entries(&iopmp, entries, val_u32, 2) != IOPMP_OK);
+    FAIL_IF(iopmp_clear_entries_in_md(&iopmp, 2) != IOPMP_OK);
+    FAIL_IF(iopmp_get_entries(&iopmp, rb_entries, val_u32, 2) != IOPMP_OK);
+    FAIL_IF(iopmp_entry_get_cfg(&rb_entries[0]) != 0);
+    FAIL_IF(iopmp_entry_get_addr(&rb_entries[0]) != iopmp_entry_get_addr(&entries[0]));
+    /* The address goes once the TOR entry is cleared as well */
+    FAIL_IF(iopmp_clear_entries(&iopmp, val_u32, 2) != IOPMP_OK);
+    FAIL_IF(iopmp_get_entries(&iopmp, rb_entries, val_u32, 2) != IOPMP_OK);
+    FAIL_IF(iopmp_entry_get_addr(&rb_entries[0]) != 0);
+    FAIL_IF(iopmp_entry_get_addr(&rb_entries[1]) != 0);
+    END_TEST();
+
     START_TEST("Lock entries and reject later writes");
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     FAIL_IF(program_full_mdcfg_table(&iopmp) != 0);
