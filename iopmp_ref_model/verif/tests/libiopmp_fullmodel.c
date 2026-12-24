@@ -2457,6 +2457,11 @@ int main(void)
     read_memory(0x8000, 4, &read_data);
     FAIL_IF(intrpt == 1);
     FAIL_IF(read_data == 0x8F); // Interrupt is not suppressed
+    val_bool = false;
+    FAIL_IF(iopmp_get_and_clear_msi_werr(&iopmp, &val_bool) != IOPMP_OK);
+    FAIL_IF(val_bool != true);
+    FAIL_IF(iopmp_get_and_clear_msi_werr(&iopmp, &val_bool) != IOPMP_OK);
+    FAIL_IF(val_bool != false);
     write_register(&iopmp_dev, ERR_INFO_OFFSET, 0, 4);
     END_TEST();)
 
@@ -3570,7 +3575,7 @@ int main(void)
     FAIL_IF(iopmp_get_and_clear_msi_werr(&iopmp, NULL) != IOPMP_ERR_INVALID_PARAMETER);
     END_TEST();
 
-    START_TEST("Clear the MSI write error flag only if it was read as set");
+    START_TEST("Do not clear the MSI write error flag if it was read as 0");
     watch_addr = ERR_INFO_OFFSET;
     watch_hits = 0;
     ret = iopmp_get_and_clear_msi_werr(&iopmp, &val_bool);
@@ -3579,10 +3584,6 @@ int main(void)
     FAIL_IF(val_bool != false);
     /* A write could clear an error raised after the read */
     FAIL_IF(watch_hits != 0);
-    iopmp_dev.reg_file.err_info.msi_werr = 1;
-    FAIL_IF(iopmp_get_and_clear_msi_werr(&iopmp, &val_bool) != IOPMP_OK);
-    FAIL_IF(val_bool != true);
-    FAIL_IF(iopmp_dev.reg_file.err_info.msi_werr != 0);
     END_TEST();
 
     START_TEST("Query the pending interrupt");
@@ -3935,15 +3936,19 @@ int main(void)
     END_TEST();
 
     START_TEST("Take over a stall of every RRID left at initialization");
+    uint32_t stat;
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     /* exempt=1 with no MD selected stalls every RRID, yet MDSTALL reads 0 */
     write_register(&iopmp_dev, MDSTALL_OFFSET, 0x1, 4);
     FAIL_IF(read_register(&iopmp_dev, MDSTALL_OFFSET, 4) != 0);
-    FAIL_IF(iopmp_dev.rrid_stall[5] != 1);
     FAIL_IF(iopmp_init(&iopmp, 0, cfg.srcmd_fmt, cfg.mdcfg_fmt,
                        IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
+    val_u32 = 5;
+    FAIL_IF(iopmp_query_stall_stat_by_rrid(&iopmp, &val_u32, &stat) != IOPMP_OK);
+    FAIL_IF(stat != IOPMP_RRIDSCP_STAT_STALLED);
     FAIL_IF(iopmp_resume_transactions(&iopmp, true) != IOPMP_OK);
-    FAIL_IF(iopmp_dev.rrid_stall[5] != 0);
+    FAIL_IF(iopmp_query_stall_stat_by_rrid(&iopmp, &val_u32, &stat) != IOPMP_OK);
+    FAIL_IF(stat != IOPMP_RRIDSCP_STAT_NOT_STALLED);
     END_TEST();
 
     START_TEST("Stall a MD above 31 so that MDSTALLH is used");
@@ -3956,7 +3961,6 @@ int main(void)
     END_TEST();
 
     START_TEST("Cherry pick a RRID with invalid arguments");
-    uint32_t stat;
     val_u32 = CFG_RRID_NUM;
     FAIL_IF(iopmp_stall_cherry_pick_rrid(&iopmp, &val_u32, true, &stat) != IOPMP_ERR_OUT_OF_BOUNDS);
     FAIL_IF(iopmp_stall_cherry_pick_rrid(&iopmp, NULL, true, &stat) != IOPMP_ERR_INVALID_PARAMETER);
@@ -3971,14 +3975,17 @@ int main(void)
     FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
     val_u32 = 2;
     FAIL_IF(iopmp_stall_cherry_pick_rrid(&iopmp, &val_u32, true, &stat) != IOPMP_ERR_NOT_ALLOWED);
-    FAIL_IF(iopmp_dev.rrid_stall[2] != 0);
+    FAIL_IF(iopmp_query_stall_stat_by_rrid(&iopmp, &val_u32, &stat) != IOPMP_OK);
+    FAIL_IF(stat != IOPMP_RRIDSCP_STAT_NOT_STALLED);
     /* Stall no MD, so that only the picked RRID is stalled */
     val_u64 = 0;
     FAIL_IF(iopmp_stall_transactions_by_mds(&iopmp, &val_u64, false, true) != IOPMP_OK);
     FAIL_IF(iopmp_stall_cherry_pick_rrid(&iopmp, &val_u32, true, &stat) != IOPMP_OK);
-    FAIL_IF(iopmp_dev.rrid_stall[2] != 1);
+    FAIL_IF(iopmp_query_stall_stat_by_rrid(&iopmp, &val_u32, &stat) != IOPMP_OK);
+    FAIL_IF(stat != IOPMP_RRIDSCP_STAT_STALLED);
     FAIL_IF(iopmp_resume_transactions(&iopmp, true) != IOPMP_OK);
-    FAIL_IF(iopmp_dev.rrid_stall[2] != 0);
+    FAIL_IF(iopmp_query_stall_stat_by_rrid(&iopmp, &val_u32, &stat) != IOPMP_OK);
+    FAIL_IF(stat != IOPMP_RRIDSCP_STAT_NOT_STALLED);
     END_TEST();
 
     START_TEST("Stall APIs when stalling is unsupported");
@@ -4176,9 +4183,8 @@ int main(void)
 
     START_TEST("Initialize when ENTRYLCK.f prelocks every entry");
     FAIL_IF(reset_iopmp(&iopmp_dev, &cfg) != 0);
-    /* A legal prelocked reset value: f >= entry_num locks every entry */
-    iopmp_dev.reg_file.entrylck.f = CFG_ENTRY_NUM;
-    iopmp_dev.reg_file.entrylck.l = 1;
+    /* f >= entry_num locks every entry. A reset value may do the same */
+    write_register(&iopmp_dev, ENTRYLCK_OFFSET, (CFG_ENTRY_NUM << 1) | 1, 4);
     memset(&iopmp, 0, sizeof(iopmp));
     FAIL_IF(iopmp_init(&iopmp, 0, IOPMP_SRCMD_FMT_0, IOPMP_MDCFG_FMT_0,
                        IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
@@ -4193,19 +4199,19 @@ int main(void)
     START_TEST("Lock with an f above the number of MDs or entries");
     cfg.md_num = 8;
     FAIL_IF(reset_iopmp(&iopmp_dev, &cfg) != 0);
-    iopmp_dev.reg_file.mdcfglck.f = 20;
-    iopmp_dev.reg_file.entrylck.f = 1000;
+    write_register(&iopmp_dev, MDCFGLCK_OFFSET, 20 << 1, 4);
+    write_register(&iopmp_dev, ENTRYLCK_OFFSET, 1000 << 1, 4);
     memset(&iopmp, 0, sizeof(iopmp));
     FAIL_IF(iopmp_init(&iopmp, 0, IOPMP_SRCMD_FMT_0, IOPMP_MDCFG_FMT_0,
                        IOPMP_IMPID_NOT_SPECIFIED) != IOPMP_OK);
     val_u32 = IOPMP_MD_NUM_MAX;
     FAIL_IF(iopmp_lock_mdcfg(&iopmp, &val_u32, true) != IOPMP_OK);
-    FAIL_IF(iopmp_dev.reg_file.mdcfglck.f != IOPMP_MD_NUM_MAX);
-    FAIL_IF(iopmp_dev.reg_file.mdcfglck.l != 1);
+    FAIL_IF(read_register(&iopmp_dev, MDCFGLCK_OFFSET, 4) !=
+            ((IOPMP_MD_NUM_MAX << 1) | 1));
     val_u32 = IOPMP_ENTRY_NUM_MAX;
     FAIL_IF(iopmp_lock_entries(&iopmp, &val_u32, true) != IOPMP_OK);
-    FAIL_IF(iopmp_dev.reg_file.entrylck.f != IOPMP_ENTRY_NUM_MAX);
-    FAIL_IF(iopmp_dev.reg_file.entrylck.l != 1);
+    FAIL_IF(read_register(&iopmp_dev, ENTRYLCK_OFFSET, 4) !=
+            ((IOPMP_ENTRY_NUM_MAX << 1) | 1));
     cfg.md_num = CFG_MD_NUM;
     END_TEST();
 
