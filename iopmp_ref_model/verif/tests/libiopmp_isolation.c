@@ -15,10 +15,15 @@
 iopmp_dev_t iopmp_dev = {0};
 iopmp_cfg_t cfg = {0};
 
+/* Added to the HWCFG1.rrid_num that io_read32() returns */
+static uint32_t extra_rrid_num;
+
 /* Override libiopmp IO functions */
 uint32_t io_read32(uintptr_t addr)
 {
-    return read_register(&iopmp_dev, addr, 4);
+    uint32_t val = read_register(&iopmp_dev, addr, 4);
+
+    return (addr == HWCFG1_OFFSET) ? (val + extra_rrid_num) : val;
 }
 
 void io_write32(uintptr_t addr, uint32_t val)
@@ -193,6 +198,19 @@ int main(void)
     FAIL_IF(iopmp_set_entry(&iopmp, &entry, 1) != IOPMP_OK);
     FAIL_IF(iopmp_get_entry(&iopmp, &rb_entry, 1) != IOPMP_OK);
     FAIL_IF(rb_entry.addr != entry.addr || rb_entry.cfg != entry.cfg);
+    END_TEST();
+
+    START_TEST("A RRID at or above md_num has no MD");
+    /* The model only takes rrid_num == md_num */
+    extra_rrid_num = 1;
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    FAIL_IF(iopmp_get_rrid_num(&iopmp) != CFG_MD_NUM + 1);
+    val_u64 = 1;
+    val_bool = false;
+    FAIL_IF(iopmp_get_rrid_md_association(&iopmp, CFG_MD_NUM, &val_u64,
+                                          &val_bool) != IOPMP_OK);
+    FAIL_IF(val_u64 != 0);
+    FAIL_IF(val_bool != true);
     END_TEST();
 #endif
 
