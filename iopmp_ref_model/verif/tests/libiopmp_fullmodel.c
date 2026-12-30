@@ -2980,11 +2980,14 @@ int main(void)
     FAIL_IF(ret != IOPMP_OK || num_encoded != 1);
     ret = iopmp_set_entry(&iopmp, &entries[2], 5);
     FAIL_IF(ret != IOPMP_OK);
-    memset(&rb_entries[2], 0, sizeof(rb_entries[2]));
+    /* Every member is written, whatever the struct held before */
+    memset(&rb_entries[2], 0xFF, sizeof(rb_entries[2]));
     ret = iopmp_get_entry(&iopmp, &rb_entries[2], 5);
     FAIL_IF(ret != IOPMP_OK);
     FAIL_IF(iopmp_entry_get_addr(&rb_entries[2]) != iopmp_entry_get_addr(&entries[2]));
     FAIL_IF(iopmp_entry_get_cfg(&rb_entries[2]) != iopmp_entry_get_cfg(&entries[2]));
+    FAIL_IF(rb_entries[2].prient_flag != IOPMP_PRIENT_ANY);
+    FAIL_IF(rb_entries[2].private_data != 0);
     END_TEST();
 
     START_TEST("Get entries with invalid arguments");
