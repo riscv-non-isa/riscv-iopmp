@@ -1285,10 +1285,8 @@ enum iopmp_error iopmp_lock_rrid_transl(IOPMP_t *iopmp);
  * \brief Enable the IOPMP checker
  *
  * \param[in] iopmp             The IOPMP instance to be set
- *
- * \retval IOPMP_OK if successes
  */
-enum iopmp_error iopmp_set_enable(IOPMP_t *iopmp);
+void iopmp_set_enable(IOPMP_t *iopmp);
 
 /**
  * \brief Set the number of entries matched with priority
@@ -1612,10 +1610,8 @@ enum iopmp_error iopmp_lock_entries(IOPMP_t *iopmp, uint32_t *entry_num,
  * \brief Lock ERR_CFG, and ERR_MSIADDR and ERR_MSIADDRH if implemented
  *
  * \param[in] iopmp             The IOPMP instance to be set
- *
- * \return IOPMP_OK
  */
-enum iopmp_error iopmp_lock_err_cfg(IOPMP_t *iopmp);
+void iopmp_lock_err_cfg(IOPMP_t *iopmp);
 
 /**
  * \brief Enable/Disable global interrupt
@@ -1769,10 +1765,8 @@ enum iopmp_error iopmp_check_pending_interrupt(IOPMP_t *iopmp, bool *pending);
  * clearing the bit also invalidates it.
  *
  * \param[in] iopmp             The IOPMP instance to be invalidated
- *
- * \retval IOPMP_OK if successes
  */
-enum iopmp_error iopmp_invalidate_error(IOPMP_t *iopmp);
+void iopmp_invalidate_error(IOPMP_t *iopmp);
 
 /**
  * \brief Capture an IOPMP error information

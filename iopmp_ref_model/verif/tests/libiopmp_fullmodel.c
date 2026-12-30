@@ -390,8 +390,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_OFF | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 0, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -423,8 +422,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_OFF | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 0, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -456,8 +454,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_OFF | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 0, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -489,8 +486,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_OFF | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(70, 364, 0, 0, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -525,8 +521,7 @@ int main(void)
     FAIL_IF(entries[1].cfg != (IOPMP_ENTRY_A_TOR | IOPMP_ENTRY_R));
     ret = iopmp_set_entries(&iopmp, entries, 0, 2);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 3, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -560,8 +555,7 @@ int main(void)
     FAIL_IF(entries[1].cfg != (IOPMP_ENTRY_A_TOR | IOPMP_ENTRY_R));
     ret = iopmp_set_entries(&iopmp, entries, 0, 2);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 2, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -593,8 +587,7 @@ int main(void)
     FAIL_IF(entries[1].cfg != (IOPMP_ENTRY_A_TOR | IOPMP_ENTRY_R));
     ret = iopmp_set_entries(&iopmp, entries, 0, 2);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 2, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -626,8 +619,7 @@ int main(void)
     FAIL_IF(entries[1].cfg != (IOPMP_ENTRY_A_TOR | IOPMP_ENTRY_R));
     ret = iopmp_set_entries(&iopmp, entries, 0, 2);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 2, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -664,8 +656,7 @@ int main(void)
     FAIL_IF(entries[1].cfg != (IOPMP_ENTRY_A_TOR | IOPMP_ENTRY_W | IOPMP_ENTRY_R));
     ret = iopmp_set_entries(&iopmp, entries, 0, 2);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 2, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -700,8 +691,7 @@ int main(void)
     FAIL_IF(entries[1].cfg != (IOPMP_ENTRY_A_TOR | IOPMP_ENTRY_W));
     ret = iopmp_set_entries(&iopmp, entries, 0, 2);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 2, WRITE_ACCESS, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -738,8 +728,7 @@ int main(void)
     FAIL_IF(entries[1].cfg != (IOPMP_ENTRY_A_TOR | IOPMP_ENTRY_W));
     ret = iopmp_set_entries(&iopmp, entries, 0, 2);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 2, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -770,8 +759,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -802,8 +790,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != IOPMP_ENTRY_A_NA4);
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -835,8 +822,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -870,8 +856,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_W | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -902,8 +887,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_W));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, WRITE_ACCESS, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -934,8 +918,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -967,8 +950,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_W | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -1000,8 +982,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_X | IOPMP_ENTRY_W | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1033,8 +1014,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_W | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1067,8 +1047,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_X | IOPMP_ENTRY_W | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 2, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1099,8 +1078,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 364, 0, 3, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -1131,8 +1109,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NA4 | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 368, 0, 0, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -1163,8 +1140,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -1195,8 +1171,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != IOPMP_ENTRY_A_NAPOT);
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, READ_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -1227,8 +1202,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != IOPMP_ENTRY_A_NAPOT);
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -1263,8 +1237,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_W | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -1295,8 +1268,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_W));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, WRITE_ACCESS, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1327,8 +1299,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != IOPMP_ENTRY_A_NAPOT);
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1359,8 +1330,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1414,8 +1384,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 20);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1447,8 +1416,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != IOPMP_ENTRY_A_NAPOT);
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1483,8 +1451,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1519,8 +1486,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1554,8 +1520,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1590,8 +1555,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1626,8 +1590,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_ERR_REG_IS_LOCKED);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1662,8 +1625,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 4);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1694,8 +1656,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1728,8 +1689,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 4);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1769,8 +1729,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1810,8 +1769,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1852,8 +1810,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_ERR_REG_IS_LOCKED);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1904,8 +1861,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1940,8 +1896,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -1975,8 +1930,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_SIXE | IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -2010,8 +1964,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -2048,8 +2001,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_SEXE | IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));    // Address Mode is NAPOT, with read permission and exe suppression
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -2088,8 +2040,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_SEXE | IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -2126,8 +2077,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -2176,8 +2126,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_SEXE | IOPMP_ENTRY_SIXE | IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -2217,8 +2166,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -2260,8 +2208,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
     val_u64 = 0x8;
     ret = iopmp_stall_transactions_by_mds(&iopmp, &val_u64, false, true);
     FAIL_IF(ret != IOPMP_OK);
@@ -2311,8 +2258,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_X));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
     val_u64 = 0x8;
     ret = iopmp_stall_transactions_by_mds(&iopmp, &val_u64, false, true);
     FAIL_IF(ret != IOPMP_OK);
@@ -2363,8 +2309,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_W | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals
@@ -2446,8 +2391,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -2502,8 +2446,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 1);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 360, 0, 3, INSTR_FETCH, 0, &iopmp_trans_req);
     // requestor Port Signals
@@ -3597,14 +3540,14 @@ int main(void)
     START_TEST("Capture an error when the record is empty");
     FAIL_IF(iopmp_capture_error(&iopmp, &err_report, false) != IOPMP_ERR_NOT_EXIST);
     FAIL_IF(iopmp_capture_error(&iopmp, NULL, false) != IOPMP_ERR_INVALID_PARAMETER);
-    FAIL_IF(iopmp_invalidate_error(&iopmp) != IOPMP_OK);
+    iopmp_invalidate_error(&iopmp);
     END_TEST();
 
     START_TEST("Lock ERR_CFG and reject later changes");
-    FAIL_IF(iopmp_lock_err_cfg(&iopmp) != IOPMP_OK);
+    iopmp_lock_err_cfg(&iopmp);
     FAIL_IF(iopmp_is_err_cfg_locked(&iopmp) != true);
     /* Locking again is accepted */
-    FAIL_IF(iopmp_lock_err_cfg(&iopmp) != IOPMP_OK);
+    iopmp_lock_err_cfg(&iopmp);
     FAIL_IF(iopmp_set_global_intr(&iopmp, false) != IOPMP_ERR_REG_IS_LOCKED);
     val_bool = false;
     FAIL_IF(iopmp_set_global_err_resp(&iopmp, &val_bool) != IOPMP_ERR_REG_IS_LOCKED);
@@ -3624,10 +3567,10 @@ int main(void)
      * transaction from RRID(2) hits no rule */
     ret = iopmp_set_rrid_md_association(&iopmp, 2, 0x8, 0, &val_u64, false);
     FAIL_IF(ret != IOPMP_OK);
-    FAIL_IF(iopmp_set_enable(&iopmp) != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
     FAIL_IF(iopmp_get_enable(&iopmp) != true);
     /* Enabling again short-circuits */
-    FAIL_IF(iopmp_set_enable(&iopmp) != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(2, 364, 0, 0, READ_ACCESS, 0, &iopmp_trans_req);
     iopmp_validate_access(&iopmp_dev, &iopmp_trans_req, &iopmp_trans_rsp, &intrpt);
@@ -3670,14 +3613,14 @@ int main(void)
     ret = iopmp_set_rrid_md_association(&iopmp, 2, 0x8, 0, &val_u64, false);
     FAIL_IF(ret != IOPMP_OK);
     FAIL_IF(iopmp_set_global_intr(&iopmp, true) != IOPMP_OK);
-    FAIL_IF(iopmp_set_enable(&iopmp) != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
     receiver_port(2, 364, 0, 0, READ_ACCESS, 0, &iopmp_trans_req);
     iopmp_validate_access(&iopmp_dev, &iopmp_trans_req, &iopmp_trans_rsp, &intrpt);
     FAIL_IF(iopmp_trans_rsp.status != IOPMP_ERROR);
     FAIL_IF(intrpt != 1);
     FAIL_IF(iopmp_check_pending_interrupt(&iopmp, &val_bool) != IOPMP_OK);
     FAIL_IF(val_bool != true);
-    FAIL_IF(iopmp_invalidate_error(&iopmp) != IOPMP_OK);
+    iopmp_invalidate_error(&iopmp);
     FAIL_IF(iopmp_check_pending_interrupt(&iopmp, &val_bool) != IOPMP_OK);
     FAIL_IF(val_bool != false);
     cfg.no_err_rec = false;
@@ -4256,7 +4199,7 @@ int main(void)
         FAIL_IF(!(read_register(&iopmp_dev, ERR_CFG_OFFSET, 4) & 0x2));
 
         /* Member left NULL: the override instance falls back to the built-in */
-        FAIL_IF(iopmp_lock_err_cfg(&iopmp_ovr) != IOPMP_OK);
+        iopmp_lock_err_cfg(&iopmp_ovr);
         FAIL_IF(!(read_register(&iopmp_dev, ERR_CFG_OFFSET, 4) & 0x1));
     }
     END_TEST();
@@ -4271,7 +4214,7 @@ int main(void)
          * below hits no rule and leaves a record behind */
         FAIL_IF(iopmp_set_rrid_md_association(&iopmp_ovr, 2, 0x8, 0, &val_u64,
                                               false) != IOPMP_OK);
-        FAIL_IF(iopmp_set_enable(&iopmp_ovr) != IOPMP_OK);
+        iopmp_set_enable(&iopmp_ovr);
         receiver_port(2, 364, 0, 0, READ_ACCESS, 0, &iopmp_trans_req);
         iopmp_validate_access(&iopmp_dev, &iopmp_trans_req, &iopmp_trans_rsp,
                               &intrpt);
@@ -4317,8 +4260,7 @@ int main(void)
     FAIL_IF(entries[0].cfg != (IOPMP_ENTRY_A_NAPOT | IOPMP_ENTRY_W | IOPMP_ENTRY_R));
     ret = iopmp_set_entry(&iopmp, entries, 0);
     FAIL_IF(ret != IOPMP_OK);
-    ret = iopmp_set_enable(&iopmp);
-    FAIL_IF(ret != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
 
     receiver_port(32, 360, 0, 3, WRITE_ACCESS, 1, &iopmp_trans_req);
     // requestor Port Signals

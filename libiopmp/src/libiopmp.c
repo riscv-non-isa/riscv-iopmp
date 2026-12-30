@@ -209,13 +209,13 @@ enum iopmp_error iopmp_lock_rrid_transl(IOPMP_t *iopmp)
     return IOPMP_OK;
 }
 
-enum iopmp_error iopmp_set_enable(IOPMP_t *iopmp)
+void iopmp_set_enable(IOPMP_t *iopmp)
 {
     iopmp_assert(iopmp_is_initialized(iopmp));
 
     /* Already enabled. */
     if (iopmp->enable == 1U) {
-        return IOPMP_OK;
+        return;
     }
 
     /* HWCFG0.enable is mandatory W1SS bit */
@@ -226,8 +226,6 @@ enum iopmp_error iopmp_set_enable(IOPMP_t *iopmp)
         generic_enable(iopmp);
     }
     iopmp->enable = true;   /* update local cache */
-
-    return IOPMP_OK;
 }
 
 enum iopmp_error iopmp_set_prio_entry_num(IOPMP_t *iopmp, uint16_t *num_entry)
@@ -754,13 +752,13 @@ enum iopmp_error iopmp_lock_entries(IOPMP_t *iopmp, uint32_t *entry_num,
     return ret;
 }
 
-enum iopmp_error iopmp_lock_err_cfg(IOPMP_t *iopmp)
+void iopmp_lock_err_cfg(IOPMP_t *iopmp)
 {
     iopmp_assert(iopmp_is_initialized(iopmp));
 
     /* Already locked? */
     if (iopmp->err_cfg_lock == 1U) {
-        return IOPMP_OK;
+        return;
     }
 
     /* ERR_CFG.l is mandatory W1SS bit */
@@ -772,8 +770,6 @@ enum iopmp_error iopmp_lock_err_cfg(IOPMP_t *iopmp)
         generic_lock_err_cfg(iopmp);
     }
     iopmp->err_cfg_lock = true; /* update local cache */
-
-    return IOPMP_OK;
 }
 
 enum iopmp_error iopmp_set_global_intr(IOPMP_t *iopmp, bool enable)
@@ -1058,7 +1054,7 @@ enum iopmp_error iopmp_check_pending_interrupt(IOPMP_t *iopmp, bool *pending)
     return IOPMP_OK;
 }
 
-enum iopmp_error iopmp_invalidate_error(IOPMP_t *iopmp)
+void iopmp_invalidate_error(IOPMP_t *iopmp)
 {
     iopmp_assert(iopmp_is_initialized(iopmp));
 
@@ -1072,8 +1068,6 @@ enum iopmp_error iopmp_invalidate_error(IOPMP_t *iopmp)
     } else {
         generic_invalidate_error(iopmp);
     }
-
-    return IOPMP_OK;
 }
 
 enum iopmp_error iopmp_capture_error(IOPMP_t *iopmp,
