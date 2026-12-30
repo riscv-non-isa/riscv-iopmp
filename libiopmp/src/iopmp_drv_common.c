@@ -485,13 +485,10 @@ void detect_entry_addr_bits(IOPMP_t *iopmp)
 {
     uint64_t val = 0;
     uintptr_t entry;
-    uint32_t entrylck_f;
     uint32_t i;
 
-    entrylck_f = EXTRACT_FIELD(io_read32(iopmp->addr + IOPMP_ENTRYLCK_BASE),
-                               IOPMP_ENTRYLCK_F);
     /*Search for an unlocked and unused entry that we can safely use to detect*/
-    for (i = entrylck_f; i < iopmp->entry_num; i++) {
+    for (i = iopmp->entrylck_f; i < iopmp->entry_num; i++) {
         entry = get_addr_of_entry(iopmp, i);
         /* One read per field, so a used entry costs a single read */
         if (io_read32(entry + IOPMP_ENTRY_CFG_BASE) != 0U) {
