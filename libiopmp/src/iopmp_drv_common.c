@@ -595,8 +595,8 @@ enum iopmp_error generic_set_rrid_transl(IOPMP_t *iopmp, uint16_t *rrid_transl)
  * \param[in] iopmp             The IOPMP instance to be resumed
  *
  * \retval IOPMP_OK if successes
- * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
- *         actual value
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if MDSTALL.md or MDSTALLH.mdh does not read
+ *         back as 0
  */
 static enum iopmp_error resume_transactions_common(IOPMP_t *iopmp)
 {

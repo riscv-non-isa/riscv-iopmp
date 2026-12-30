@@ -1232,8 +1232,6 @@ enum iopmp_error iopmp_init(IOPMP_t *iopmp, uintptr_t addr, uint8_t srcmd_fmt,
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p vendor is NULL
- * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support get the vendor
- *         ID of IOPMP
  */
 enum iopmp_error iopmp_get_vendor_id(IOPMP_t *iopmp, uint32_t *vendor);
 
@@ -1246,8 +1244,6 @@ enum iopmp_error iopmp_get_vendor_id(IOPMP_t *iopmp, uint32_t *vendor);
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p specver is NULL
- * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support get the
- *         specification version of the IOPMP
  */
 enum iopmp_error iopmp_get_specver(IOPMP_t *iopmp, uint32_t *specver);
 
@@ -1259,8 +1255,6 @@ enum iopmp_error iopmp_get_specver(IOPMP_t *iopmp, uint32_t *specver);
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p impid is NULL
- * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support get the
- *         implementation ID of the IOPMP
  */
 enum iopmp_error iopmp_get_impid(IOPMP_t *iopmp, uint32_t *impid);
 
@@ -1293,8 +1287,6 @@ enum iopmp_error iopmp_lock_rrid_transl(IOPMP_t *iopmp);
  * \param[in] iopmp             The IOPMP instance to be set
  *
  * \retval IOPMP_OK if successes
- * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support enable the
- *         checker
  */
 enum iopmp_error iopmp_set_enable(IOPMP_t *iopmp);
 
@@ -1395,8 +1387,8 @@ enum iopmp_error iopmp_stall_transactions_by_mds(IOPMP_t *iopmp, uint64_t *mds,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall or
  *         resuming of stall
- * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
- *         actual value
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if MDSTALL.md or MDSTALLH.mdh does not read
+ *         back as 0
  * \retval IOPMP_ERR_NOT_ALLOWED if there was no transactions being stalled
  */
 enum iopmp_error iopmp_resume_transactions(IOPMP_t *iopmp, bool polling);
@@ -1450,6 +1442,8 @@ enum iopmp_error iopmp_transactions_are_resumed(IOPMP_t *iopmp, bool polling,
  * \retval IOPMP_ERR_NOT_SUPPORTED if HWCFG2.stall_en is 0
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds is NULL
  * \retval IOPMP_ERR_NOT_ALLOWED if \p iopmp is already stalling transactions
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if MDSTALL.md or MDSTALLH.mdh does not read
+ *         back as 0 after the resume
  *
  * \note The probe stalls the transactions of the selected MDs for as long as
  *       it runs. Call it while that is acceptable, typically before
@@ -1897,7 +1891,7 @@ enum iopmp_error iopmp_is_srcmd_table_fmt_2_locked(IOPMP_t *iopmp,
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid is out of bounds
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p lock or \p md is NULL
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p lock or \p mds is NULL
  */
 enum iopmp_error iopmp_get_rrid_md_association(IOPMP_t *iopmp, uint32_t rrid,
                                                uint64_t *mds, bool *lock);
@@ -2489,14 +2483,12 @@ enum iopmp_error iopmp_set_entries_to_md(IOPMP_t *iopmp, uint32_t mdidx,
  * \param[in] idx               The local index of entry in target MD
  *
  * \retval IOPMP_OK on success
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL,
- *         \p num_entry is 0, or an entry sets an ENTRY_CFG bit the IOPMP does
- *         not implement
- * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx, \p idx_start or
- *         \p num_entry is out of bounds
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry is NULL, or it sets
+ *         an ENTRY_CFG bit the IOPMP does not implement
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx or \p idx is out of
+ *         bounds
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid
- * \retval IOPMP_ERR_REG_IS_LOCKED if entries from \p idx_start have been locked
- *         by ENTRYLCK.f
+ * \retval IOPMP_ERR_REG_IS_LOCKED if the entry has been locked by ENTRYLCK.f
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written ENTRY_CFG does not match the
  *         actual value
  */
@@ -2537,10 +2529,9 @@ enum iopmp_error iopmp_get_entries_from_md(IOPMP_t *iopmp, uint32_t mdidx,
  * \param[in] idx               The local start index of entries in target MD
  *
  * \retval IOPMP_OK on success
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL or
- *         \p num_entry is 0
- * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx, \p idx_start or
- *         \p num_entry is out of bounds
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry is NULL
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx or \p idx is out of
+ *         bounds
  */
 static inline
 enum iopmp_error iopmp_get_entry_from_md(IOPMP_t *iopmp, uint32_t mdidx,
@@ -2576,10 +2567,8 @@ enum iopmp_error iopmp_get_entries(IOPMP_t *iopmp,
  * \param[in] idx               The global start index of target entries
  *
  * \retval IOPMP_OK on success
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL or
- *         \p num_entry is 0
- * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p idx_start or \p num_entry is out
- *         of bounds
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry is NULL
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p idx is out of bounds
  */
 static inline
 enum iopmp_error iopmp_get_entry(IOPMP_t *iopmp, struct iopmp_entry *entry,
@@ -2627,14 +2616,11 @@ enum iopmp_error iopmp_set_entries(IOPMP_t *iopmp,
  * \param[in] idx               The global start index of target entries
  *
  * \retval IOPMP_OK on success
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry_array is NULL,
- *         \p num_entry is 0, or an entry sets an ENTRY_CFG bit the IOPMP does
- *         not implement
- * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p idx_start or \p num_entry is out
- *         of bounds
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p entry is NULL, or it sets
+ *         an ENTRY_CFG bit the IOPMP does not implement
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p idx is out of bounds
  * \retval IOPMP_ERR_INVALID_PRIORITY if priority of entry is invalid
- * \retval IOPMP_ERR_REG_IS_LOCKED if entries from \p idx_start have been locked
- *         by ENTRYLCK.f
+ * \retval IOPMP_ERR_REG_IS_LOCKED if the entry has been locked by ENTRYLCK.f
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written ENTRY_CFG does not match the
  *         actual value
  */

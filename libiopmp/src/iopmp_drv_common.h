@@ -242,8 +242,8 @@ enum iopmp_error srcmd_fmt_0_lock_srcmd_table(IOPMP_t *iopmp, uint32_t rrid,
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_REG_IS_LOCKED if MDLCK has been locked
- * \retval IOPMP_ERR_ILLEGAL_VALUE if the written value does not match the
- *         actual value. The actual values are output in \p mds
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if MD( \p mdidx ) is not locked after the
+ *         write
  *
  * \note This operation is only supported by SRCMD_FMT=2
  */
@@ -295,7 +295,7 @@ void mdcfg_fmt_1_2_get_md_entry_top(IOPMP_t *iopmp, uint32_t mdidx,
  * \brief Set the value of MDCFG(mdidx).t
  *
  * \param[in] iopmp             The IOPMP instance to be set
- * \param[in] mds               The index of MD to be set
+ * \param[in] mdidx             The index of MD to be set
  * \param[in,out] entry_top     Input the value of MDCFG.t and output WARL value
  *
  * \retval IOPMP_OK if successes
@@ -512,8 +512,8 @@ bool generic_poll_mdstall(IOPMP_t *iopmp, bool polling, bool stall_or_resume);
  *                              resuming takes effect
  *
  * \retval IOPMP_OK if successes
- * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
- *         actual value
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if MDSTALL.md or MDSTALLH.mdh does not read
+ *         back as 0
  */
 enum iopmp_error generic_resume_transactions(IOPMP_t *iopmp, bool polling);
 
