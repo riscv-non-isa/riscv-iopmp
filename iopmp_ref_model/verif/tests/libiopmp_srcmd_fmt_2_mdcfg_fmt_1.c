@@ -252,6 +252,18 @@ int main(void)
     FAIL_IF(read_srcmd_perm_64(5) != (0x3 | ((uint64_t)0x1 << 2)));
     END_TEST();
 
+    START_TEST("K=1 reads SRCMD_PERM(H) back together with the entry");
+    FAIL_IF(iopmp_get_entry(&iopmp, &rb_entry, 5) != IOPMP_OK);
+    FAIL_IF(rb_entry.private_data != (0x3 | ((uint64_t)0x1 << 2)));
+    /* Writing the entry back keeps its permissions */
+    FAIL_IF(iopmp_set_entries_with_md_permission(&iopmp, &rb_entry, 5, 1)
+            != IOPMP_OK);
+    FAIL_IF(read_srcmd_perm_64(5) != rb_entry.private_data);
+    /* No MD owns this entry */
+    FAIL_IF(iopmp_get_entry(&iopmp, &rb_entry, CFG_MD_NUM) != IOPMP_OK);
+    FAIL_IF(rb_entry.private_data != 0);
+    END_TEST();
+
     START_TEST("K=1 writes SRCMD_PERM(H) for every entry of a range");
     struct iopmp_entry entries[3] = {0};
     for (uint32_t i = 0; i < 3; i++) {
