@@ -511,7 +511,7 @@ enum iopmp_error iopmp_probe_stall_by_md(IOPMP_t *iopmp, uint64_t *mds)
  * \param[out] stat             The pointer to store the RRIDSCP.stat
  *
  * \retval IOPMP_OK if successes
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p rrid is NULL or invalid
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p rrid or \p stat is NULL
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid is out of bounds
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall by RRID
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p rrid does not match the

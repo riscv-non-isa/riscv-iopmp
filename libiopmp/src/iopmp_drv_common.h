@@ -205,7 +205,7 @@ enum iopmp_error srcmd_fmt_0_set_association_rrid_md(IOPMP_t *iopmp,
  * \param[in] iopmp             The IOPMP instance to be set
  * \param[in,out] mds           Input the MD bitmap to be locked. Output WARL
  *                              value
- * \param[in] mdlck_lock        Set 1 to lock MDLCK and MDLCKH registers
+ * \param[in] lock_mdlck        Set 1 to lock MDLCK and MDLCKH registers
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written value does not match the
@@ -213,7 +213,7 @@ enum iopmp_error srcmd_fmt_0_set_association_rrid_md(IOPMP_t *iopmp,
  *
  * \note This operation is only supported by SRCMD_FMT=0 or SRCMD_FMT=2
  * \note If MDLCK.l has already been set to 1, this API always expects
- *       \p mdlck_lock be 1.
+ *       \p lock_mdlck be 1.
  */
 enum iopmp_error srcmd_fmt_0_2_set_md_lock(IOPMP_t *iopmp, uint64_t *mds,
                                            bool lock_mdlck);

@@ -1468,7 +1468,7 @@ enum iopmp_error iopmp_probe_stall_by_md(IOPMP_t *iopmp, uint64_t *mds);
  * \param[out] stat             The pointer to store the RRIDSCP.stat
  *
  * \retval IOPMP_OK if successes
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p rrid is NULL or invalid
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p rrid or \p stat is NULL
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid is out of bounds
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall by RRID
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p rrid does not match the
@@ -1495,11 +1495,13 @@ enum iopmp_error iopmp_stall_cherry_pick_rrid(IOPMP_t *iopmp, uint32_t *rrid,
  * \param[in,out] rrid          Input the RRID to be queried. Output WARL value
  * \param[out] stat             The pointer to store the RRIDSCP.stat
  *
- * \retval Positive value for stall status of \p rrid
+ * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid is out of bounds
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p rrid or \p stat is NULL
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall by RRID or
  *         querying of stall
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p rrid does not match the
+ *         actual value. The actual value is output via \p rrid
  *
  * \note Although this function returns IOPMP_OK, the caller must check \p stat
  *       to determine the state of the operation.
@@ -1560,6 +1562,8 @@ enum iopmp_error iopmp_lock_md(IOPMP_t *iopmp, uint64_t *mds, bool mdlck_lock);
  * \retval IOPMP_ERR_NOT_ALLOWED if \p md_num is not monotonically increased
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement MDCFG table
  *         format 0
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p md_num does not match the
+ *         actual value. The actual value is output in \p md_num
  */
 enum iopmp_error iopmp_lock_mdcfg(IOPMP_t *iopmp, uint32_t *md_num, bool lock);
 
@@ -1661,6 +1665,7 @@ enum iopmp_error iopmp_set_global_err_resp(IOPMP_t *iopmp, bool *suppress);
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support MSI
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p enable is NULL
  * \retval IOPMP_ERR_REG_IS_LOCKED if ERR_CFG.l=1
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written value do not match the actual
  *         value
@@ -1854,8 +1859,10 @@ enum iopmp_error iopmp_is_srcmd_table_fmt_0_locked(IOPMP_t *iopmp,
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp SRCMD_FMT!=2
- * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid is out of bounds
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p mdidx is out of bounds
  * \retval IOPMP_ERR_REG_IS_LOCKED if MDLCK has been locked
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if MD( \p mdidx ) is not locked after the
+ *         write
  *
  * \note This operation is only supported by SRCMD_FMT=2
  */
@@ -1866,7 +1873,8 @@ enum iopmp_error iopmp_lock_srcmd_table_fmt_2(IOPMP_t *iopmp, uint32_t mdidx);
  *
  * \param[in] iopmp             The IOPMP instance to be got
  * \param[in] mdidx             The index of MD to be got
- * \param[out] locked           The pointer to an integer to store SRCMD_EN.l
+ * \param[out] locked           The pointer to an integer to store the lock bit
+ *                              of the MD in MDLCK.md or MDLCKH.mdh
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp SRCMD_FMT!=2
@@ -2008,6 +2016,7 @@ void iopmp_set_srcmd_perm_cfg_nocheck(IOPMP_SRCMD_PERM_CFG_t *cfg,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SPS extension
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mds is out of bounds
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds is NULL
  * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
  *         a selected MD has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
@@ -2046,6 +2055,7 @@ enum iopmp_error iopmp_sps_get_rrid_md_read(IOPMP_t *iopmp, uint32_t rrid,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SPS extension
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mds is out of bounds
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds is NULL
  * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
  *         a selected MD has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
@@ -2084,6 +2094,7 @@ enum iopmp_error iopmp_sps_get_rrid_md_write(IOPMP_t *iopmp, uint32_t rrid,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SPS extension
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mds is out of bounds
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds is NULL
  * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
  *         a selected MD has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
@@ -2129,7 +2140,9 @@ enum iopmp_error iopmp_sps_get_rrid_md_insn_fetch(IOPMP_t *iopmp, uint32_t rrid,
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SPS extension
- * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mds_r or \p mds_w is
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds_r, \p mds_w or \p mds_x
+ *         is NULL
+ * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or any of the MD bitmaps is
  *         out of bounds
  * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
  *         a selected MD has been locked by MDLCK
@@ -2161,7 +2174,8 @@ enum iopmp_error iopmp_sps_set_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SPS extension
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid is out of bounds
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds_r or \p mds_w is NULL
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds_r, \p mds_w or \p mds_x
+ *         is NULL
  */
 enum iopmp_error iopmp_sps_get_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
                                            uint64_t *mds_r, uint64_t *mds_w,
@@ -2308,6 +2322,7 @@ enum iopmp_error iopmp_set_md_entry_association(IOPMP_t *iopmp, uint32_t mdidx,
  * \param[out] md_entry_num     The pointer to an integer to return value
  *
  * \retval IOPMP_OK if successes
+ * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp MDCFG format is 0
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p md_entry_num is NULL
  */
 enum iopmp_error iopmp_get_md_entry_num(IOPMP_t *iopmp, uint32_t *md_entry_num);
@@ -2361,8 +2376,8 @@ enum iopmp_error iopmp_set_md_entry_num(IOPMP_t *iopmp, uint32_t *md_entry_num);
  *         unsupported hardware features such as per-entry interrupt/error
  *         suppression
  * \retval IOPMP_ERR_NOT_ALLOWED if memory region should be encoded as TOR, but
- *         only one entry in given \p entries ; or if given \p flags include
- *         IOPMP_ENTRY_FIRST_TOR but the \p addr is not 0
+ *         \p flags include IOPMP_ENTRY_FIRST_TOR and \p addr is not 0, or
+ *         \p flags do not include it and \p num_entry is 1
  *
  * \note Caller is responsible for providing the permission bits and per-entry
  *       interrupt/error suppression bits via \p flags parameter.

@@ -30,10 +30,9 @@
  * built-in implementation. A driver fills in only what its hardware does
  * differently and points iopmp->ops_override at the result.
  *
- * Two things need that. The SRCMD_FMT=2/MDCFG_FMT=1 driver writes
- * SRCMD_PERM(H) alongside each entry when K=1. And silicon built against a
+ * The choice is made per instance, not per build, so silicon built against a
  * specification older than the one libiopmp targets can share an image with a
- * conforming instance, because the choice is made per instance, not per build.
+ * conforming instance.
  */
 struct iopmp_operations_override {
     /**************************************************************************/

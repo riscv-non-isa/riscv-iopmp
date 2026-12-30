@@ -850,7 +850,7 @@ enum iopmp_error generic_set_msi_info(IOPMP_t *iopmp, uint64_t *msiaddr64,
         io_write32(iopmp->addr + IOPMP_ERR_MSIADDRH_BASE, err_msiaddrh);
 
         /*
-         * ERR_MSIADDR.msiaddr abd ERR_MSIADDRH.msiaddrh are WARL fields.
+         * ERR_MSIADDR.msiaddr and ERR_MSIADDRH.msiaddrh are WARL fields.
          * Read them back to check the values.
          */
         rb_err_msiaddrh = io_read32(iopmp->addr + IOPMP_ERR_MSIADDRH_BASE);
