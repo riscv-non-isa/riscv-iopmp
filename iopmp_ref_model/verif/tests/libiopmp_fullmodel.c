@@ -4025,6 +4025,23 @@ int main(void)
     FAIL_IF(val_u64_3 != 0x8);
     END_TEST();
 
+    START_TEST("SPS permissions after a mismatch are cleared but not set");
+    hardwire_zero_bits = 0x8 << 1;
+    /* SRCMD_R(2) cannot select MD(3): W is still cleared */
+    hardwire_addr = SRCMD_TABLE_BASE_OFFSET + (2 * SRCMD_REG_STRIDE) + SRCMD_R;
+    ret = iopmp_sps_set_rrid_md_rwx(&iopmp, 2, 0x8, 0, 0x10, 0x8, 0x10, 0,
+                                    &val_u64, &val_u64_2, &val_u64_3);
+    FAIL_IF(ret != IOPMP_ERR_ILLEGAL_VALUE);
+    FAIL_IF(val_u64 != 0 || val_u64_2 != 0 || val_u64_3 != 0x8);
+    /* SRCMD_W(2) cannot select MD(3): X is still cleared */
+    hardwire_addr = SRCMD_TABLE_BASE_OFFSET + (2 * SRCMD_REG_STRIDE) + SRCMD_W;
+    ret = iopmp_sps_set_rrid_md_rwx(&iopmp, 2, 0, 0, 0x8, 0, 0x10, 0x8,
+                                    &val_u64, &val_u64_2, &val_u64_3);
+    FAIL_IF(ret != IOPMP_ERR_ILLEGAL_VALUE);
+    FAIL_IF(val_u64 != 0 || val_u64_2 != 0 || val_u64_3 != 0);
+    hardwire_addr = UINTPTR_MAX;
+    END_TEST();
+
     START_TEST("SPS APIs with invalid arguments");
     FAIL_IF(iopmp_sps_get_rrid_md_read(&iopmp, CFG_RRID_NUM, &val_u64) != IOPMP_ERR_OUT_OF_BOUNDS);
     FAIL_IF(iopmp_sps_get_rrid_md_write(&iopmp, CFG_RRID_NUM, &val_u64) != IOPMP_ERR_OUT_OF_BOUNDS);
