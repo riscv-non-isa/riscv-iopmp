@@ -2803,7 +2803,7 @@ enum iopmp_error iopmp_get_entries(IOPMP_t *iopmp,
         return IOPMP_ERR_OUT_OF_BOUNDS;
     }
 
-    /* The entry registers do not hold these, but the setters read them */
+    /* The setters read these, but get_entries may have nothing to set */
     for (uint32_t i = 0; i < num_entry; i++) {
         entry_array[i].prient_flag = IOPMP_PRIENT_ANY;
         entry_array[i].private_data = 0U;

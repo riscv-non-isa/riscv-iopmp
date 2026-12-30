@@ -1036,7 +1036,15 @@ void generic_get_entries(IOPMP_t *iopmp, struct iopmp_entry *entry_array,
 {
     uintptr_t e = get_addr_of_entry(iopmp, idx_start);
     uint32_t addr, addrh = 0, cfg;
+    uint32_t num_perm = 0U;
     uint32_t i;
+
+    /* At K=1 entry i is the only entry of MD i */
+    if ((iopmp->srcmd_fmt == IOPMP_SRCMD_FMT_2) &&
+        (iopmp->mdcfg_fmt != IOPMP_MDCFG_FMT_0) &&
+        (iopmp->md_entry_num == 0U)) {
+        num_perm = iopmp->md_num;
+    }
 
     for (i = 0; i < num_entry; i++) {
         /* Read ENTRY_ADDR(idx), ENTRY_ADDRH(idx), and ENTRY_CFG(idx) from IP */
@@ -1048,6 +1056,10 @@ void generic_get_entries(IOPMP_t *iopmp, struct iopmp_entry *entry_array,
         /* Store into data structure */
         entry_array[i].addr = reg_pair_to_64(addrh, addr);
         entry_array[i].cfg = cfg;
+        if ((idx_start + i) < num_perm) {
+            entry_array[i].private_data =
+                read_srcmd_perm_64(iopmp, idx_start + i);
+        }
 
         e += IOPMP_ENTRY_STRIDE;
     }
