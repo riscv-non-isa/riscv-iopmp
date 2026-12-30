@@ -147,6 +147,13 @@ int main(void)
     FAIL_IF(read_srcmd_perm_64(1) != ((uint64_t)0x1 << 6));
     END_TEST();
 
+    START_TEST("Set a single RRID's permission with invalid arguments");
+    FAIL_IF(iopmp_set_md_permission(&iopmp, 3, 1, NULL, &val_bool) !=
+            IOPMP_ERR_INVALID_PARAMETER);
+    FAIL_IF(iopmp_set_md_permission(&iopmp, 3, 1, &val_bool, NULL) !=
+            IOPMP_ERR_INVALID_PARAMETER);
+    END_TEST();
+
     START_TEST("Set every RRID's permission to a MD at once");
     {
         IOPMP_SRCMD_PERM_CFG_t perm_cfg;
