@@ -3999,6 +3999,8 @@ int main(void)
     val_u64 = 0x8;
     FAIL_IF(iopmp_stall_transactions_by_mds(&iopmp, &val_u64, false, false) != IOPMP_ERR_NOT_SUPPORTED);
     FAIL_IF(iopmp_resume_transactions(&iopmp, false) != IOPMP_ERR_NOT_SUPPORTED);
+    FAIL_IF(iopmp_transactions_are_stalled(&iopmp, false, &val_bool) != IOPMP_ERR_NOT_SUPPORTED);
+    FAIL_IF(iopmp_transactions_are_resumed(&iopmp, false, &val_bool) != IOPMP_ERR_NOT_SUPPORTED);
     val_u32 = 2;
     FAIL_IF(iopmp_stall_cherry_pick_rrid(&iopmp, &val_u32, true, &stat) != IOPMP_ERR_NOT_SUPPORTED);
     val_bool = true;
