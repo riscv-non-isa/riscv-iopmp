@@ -92,6 +92,28 @@ static void fake_invalidate_error(IOPMP_t *iopmp)
     fake_invalidate_error_hits++;
 }
 
+/* Calls that polled a resume ([0]) and a stall ([1]) */
+static int fake_poll_mdstall_hits[2];
+
+static bool fake_poll_mdstall(IOPMP_t *iopmp, bool polling,
+                              bool stall_or_resume)
+{
+    (void)iopmp;
+    (void)polling;
+    fake_poll_mdstall_hits[stall_or_resume]++;
+    return true;
+}
+
+static int fake_resume_transactions_hits;
+
+static enum iopmp_error fake_resume_transactions(IOPMP_t *iopmp, bool polling)
+{
+    (void)iopmp;
+    (void)polling;
+    fake_resume_transactions_hits++;
+    return IOPMP_OK;
+}
+
 static struct iopmp_operations_override fake_ops_override = {
     .set_global_intr = fake_set_global_intr,
     .invalidate_error = fake_invalidate_error,
@@ -4244,6 +4266,34 @@ int main(void)
         FAIL_IF(iopmp_capture_error(&iopmp_ovr, &err_report, true) != IOPMP_OK);
         FAIL_IF(fake_invalidate_error_hits != 1);
         FAIL_IF(!(read_register(&iopmp_dev, ERR_INFO_OFFSET, 4) & 0x1));
+    }
+    END_TEST();
+
+    START_TEST("Stall and resume dispatch the overrides they rely on");
+    {
+        struct iopmp_operations_override ops = {
+            .poll_mdstall = fake_poll_mdstall,
+        };
+        IOPMP_t iopmp_ovr;
+
+        FAIL_IF(libiopmp_setup(&iopmp_ovr, &cfg) != IOPMP_OK);
+        iopmp_ovr.ops_override = &ops;
+        val_u64 = 0x8;
+        FAIL_IF(iopmp_stall_transactions_by_mds(&iopmp_ovr, &val_u64, false,
+                                                true) != IOPMP_OK);
+        FAIL_IF(fake_poll_mdstall_hits[1] != 1);
+        FAIL_IF(iopmp_resume_transactions(&iopmp_ovr, true) != IOPMP_OK);
+        FAIL_IF(fake_poll_mdstall_hits[0] != 1);
+
+        /* MDSTALL.md cannot select MD(3), so the built-in undoes the stall */
+        ops.resume_transactions = fake_resume_transactions;
+        hardwire_addr = MDSTALL_OFFSET;
+        hardwire_zero_bits = 0x8 << 1;
+        ret = iopmp_stall_transactions_by_mds(&iopmp_ovr, &val_u64, false,
+                                              false);
+        hardwire_addr = UINTPTR_MAX;
+        FAIL_IF(ret != IOPMP_ERR_ILLEGAL_VALUE);
+        FAIL_IF(fake_resume_transactions_hits != 1);
     }
     END_TEST();
 #endif

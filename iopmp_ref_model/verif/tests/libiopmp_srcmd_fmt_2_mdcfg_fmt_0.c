@@ -10,6 +10,7 @@
 #include "test_utils.h"
 
 #include "libiopmp.h"
+#include "libiopmp_def.h"
 
 // Create IOPMP instance
 iopmp_dev_t iopmp_dev = {0};
@@ -71,6 +72,17 @@ static int check_srcmd_fmt_0_apis_refused(IOPMP_t *iopmp)
     }
 
     return 0;
+}
+
+static uint64_t fake_set_md_lock_mds;
+
+static enum iopmp_error fake_set_md_lock(IOPMP_t *iopmp, uint64_t *mds,
+                                         bool lock)
+{
+    (void)iopmp;
+    (void)lock;
+    fake_set_md_lock_mds = *mds;
+    return IOPMP_OK;
 }
 
 int main(void)
@@ -181,6 +193,19 @@ int main(void)
 
         FAIL_IF(iopmp_set_md_permission(&iopmp, 0, 4, &r, &w) !=
                 IOPMP_ERR_REG_IS_LOCKED);
+    }
+    END_TEST();
+
+    START_TEST("Locking a MD's SRCMD table dispatches a set_md_lock override");
+    {
+        const struct iopmp_operations_override ops = {
+            .set_md_lock = fake_set_md_lock,
+        };
+        IOPMP_t iopmp_ovr = iopmp;
+
+        iopmp_ovr.ops_override = &ops;
+        FAIL_IF(iopmp_lock_srcmd_table_fmt_2(&iopmp_ovr, 5) != IOPMP_OK);
+        FAIL_IF(fake_set_md_lock_mds != ((uint64_t)0x1 << 5));
     }
     END_TEST();
 
