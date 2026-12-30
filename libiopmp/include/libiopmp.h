@@ -2135,8 +2135,9 @@ enum iopmp_error iopmp_sps_get_rrid_md_insn_fetch(IOPMP_t *iopmp, uint32_t rrid,
  *         out of bounds
  * \retval IOPMP_ERR_REG_IS_LOCKED if register has been locked by SRCMD_EN.l, or
  *         a selected MD has been locked by MDLCK
- * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds_r or \p mds_w does
- *         not match the actual values
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds_r, \p mds_w, or
+ *         \p mds_x does not match the actual values. They are written in this
+ *         order, and after a mismatch the rest are only cleared, not set
  */
 enum iopmp_error iopmp_sps_set_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
                                            uint64_t mds_set_r,

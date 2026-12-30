@@ -1731,6 +1731,8 @@ enum iopmp_error iopmp_sps_set_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
                                            uint64_t *mds_x)
 {
     enum iopmp_error ret;
+    uint64_t grant_w = mds_set_w;
+    uint64_t grant_x = mds_set_x;
 
     iopmp_assert(iopmp_is_initialized(iopmp));
 
@@ -1754,20 +1756,24 @@ enum iopmp_error iopmp_sps_set_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
         return ret;
     }
 
-    ret = sps_apply(iopmp, rrid, mds_set_r, mds_clr_r, mds_r,
-                    IOPMP_SPS_PERM_R);
-    if (ret != IOPMP_OK) {
-        return ret;
+    /* After a mismatch, still clear permissions but grant no new ones */
+    if (sps_apply(iopmp, rrid, mds_set_r, mds_clr_r, mds_r,
+                  IOPMP_SPS_PERM_R) != IOPMP_OK) {
+        ret = IOPMP_ERR_ILLEGAL_VALUE;
+        grant_w = 0U;
+        grant_x = 0U;
+    }
+    if (sps_apply(iopmp, rrid, grant_w, mds_clr_w, mds_w,
+                  IOPMP_SPS_PERM_W) != IOPMP_OK) {
+        ret = IOPMP_ERR_ILLEGAL_VALUE;
+        grant_x = 0U;
+    }
+    if (sps_apply(iopmp, rrid, grant_x, mds_clr_x, mds_x,
+                  IOPMP_SPS_PERM_X) != IOPMP_OK) {
+        ret = IOPMP_ERR_ILLEGAL_VALUE;
     }
 
-    ret = sps_apply(iopmp, rrid, mds_set_w, mds_clr_w, mds_w,
-                    IOPMP_SPS_PERM_W);
-    if (ret != IOPMP_OK) {
-        return ret;
-    }
-
-    return sps_apply(iopmp, rrid, mds_set_x, mds_clr_x, mds_x,
-                     IOPMP_SPS_PERM_X);
+    return ret;
 }
 
 enum iopmp_error iopmp_sps_get_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
