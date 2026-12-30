@@ -667,7 +667,12 @@ static enum iopmp_error stall_by_mds_common(IOPMP_t *iopmp, uint64_t *mds,
     *mds = ((uint64_t)rb_mdstallh << 31) | rb_mdstall_md;
     if (rb_mdstallh != mdstallh || rb_mdstall_md != mdstall_md) {
         /* Resume transactions due to error */
-        (void)resume_transactions_common(iopmp);
+        if ((iopmp->ops_override != NULL) &&
+            (iopmp->ops_override->resume_transactions != NULL)) {
+            (void)iopmp->ops_override->resume_transactions(iopmp, false);
+        } else {
+            (void)resume_transactions_common(iopmp);
+        }
         return IOPMP_ERR_ILLEGAL_VALUE;
     }
 
@@ -686,6 +691,19 @@ static void polling_mdstall(IOPMP_t *iopmp)
     } while(EXTRACT_FIELD(mdstall, IOPMP_MDSTALL_IS_BUSY) != 0U);
 }
 
+/**
+ * \brief Wait until the last stall or resume has taken effect
+ */
+static void wait_mdstall(IOPMP_t *iopmp, bool stall_or_resume)
+{
+    if ((iopmp->ops_override != NULL) &&
+        (iopmp->ops_override->poll_mdstall != NULL)) {
+        (void)iopmp->ops_override->poll_mdstall(iopmp, true, stall_or_resume);
+    } else {
+        polling_mdstall(iopmp);
+    }
+}
+
 enum iopmp_error generic_stall_by_mds(IOPMP_t *iopmp, uint64_t *mds,
                                       bool exempt, bool polling)
 {
@@ -697,7 +715,7 @@ enum iopmp_error generic_stall_by_mds(IOPMP_t *iopmp, uint64_t *mds,
     }
 
     if (polling) {
-        polling_mdstall(iopmp);
+        wait_mdstall(iopmp, true);
     }
 
     return IOPMP_OK;
@@ -713,7 +731,7 @@ enum iopmp_error generic_resume_transactions(IOPMP_t *iopmp, bool polling)
     }
 
     if (polling) {
-        polling_mdstall(iopmp);
+        wait_mdstall(iopmp, false);
     }
 
     return IOPMP_OK;
@@ -1145,7 +1163,12 @@ enum iopmp_error srcmd_fmt_2_lock_srcmd_table(IOPMP_t *iopmp, uint32_t rrid,
 
     (void)rrid;     /* SRCMD_FMT=2 locks the SRCMD table per MD */
 
-    return srcmd_fmt_0_2_set_md_lock(iopmp, &mds, false);
+    if ((iopmp->ops_override != NULL) &&
+        (iopmp->ops_override->set_md_lock != NULL)) {
+        return iopmp->ops_override->set_md_lock(iopmp, &mds, false);
+    } else {
+        return srcmd_fmt_0_2_set_md_lock(iopmp, &mds, false);
+    }
 }
 
 enum iopmp_error mdcfg_fmt_0_lock_mdcfg(IOPMP_t *iopmp, uint32_t *md_num,
