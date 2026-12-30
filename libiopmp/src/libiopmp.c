@@ -417,6 +417,11 @@ static enum iopmp_error poll_mdstall_common(IOPMP_t *iopmp,
         return IOPMP_ERR_NOT_SUPPORTED;
     }
 
+    /* Poll a stall only during one, and a resume only outside of one */
+    if ((iopmp->is_stalling == 1U) != stall_or_resume) {
+        return IOPMP_ERR_NOT_EXIST;
+    }
+
     if (done == NULL) {
         return IOPMP_ERR_INVALID_PARAMETER;
     }
@@ -435,20 +440,12 @@ static enum iopmp_error poll_mdstall_common(IOPMP_t *iopmp,
 enum iopmp_error iopmp_transactions_are_stalled(IOPMP_t *iopmp, bool polling,
                                                 bool *stalled)
 {
-    if (iopmp->is_stalling == 0U) {
-        return IOPMP_ERR_NOT_EXIST;
-    }
-
     return poll_mdstall_common(iopmp, polling, true, stalled);
 }
 
 enum iopmp_error iopmp_transactions_are_resumed(IOPMP_t *iopmp, bool polling,
                                                 bool *resumed)
 {
-    if (iopmp->is_stalling == 1U) {
-        return IOPMP_ERR_NOT_EXIST;
-    }
-
     return poll_mdstall_common(iopmp, polling, false, resumed);
 }
 
