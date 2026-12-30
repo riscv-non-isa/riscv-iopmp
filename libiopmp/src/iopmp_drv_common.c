@@ -534,7 +534,7 @@ void detect_entry_addr_bits(IOPMP_t *iopmp)
          * pmpaddr0. If G is the index of the least significant bit set, the
          * PMP granularity is 2^(G+2) bytes.
          */
-        iopmp->granularity = (uint32_t)1U << ((uint32_t)iopmp_ctzll(val) + 2U);
+        iopmp->granularity = (uint64_t)1U << ((uint32_t)iopmp_ctzll(val) + 2U);
     }
 }
 

@@ -37,7 +37,7 @@ struct iopmp_instance {
     /** Base MMIO physical address of IOPMP */
     uintptr_t addr;
     /** PMP granularity */
-    uint32_t granularity;
+    uint64_t granularity;
     /** Implemented bits of ENTRY_ADDR(H) */
     uint64_t entry_addr_bits;
     /** Per-instance override of libiopmp's operations, NULL for none */
@@ -680,7 +680,7 @@ static inline uintptr_t iopmp_get_base_addr_entry_array(IOPMP_t *iopmp)
  * \return The granularity of the IOPMP, or 0 if iopmp_init() found every entry
  *         locked or in use and could not probe it
  */
-static inline uint32_t iopmp_get_granularity(IOPMP_t *iopmp)
+static inline uint64_t iopmp_get_granularity(IOPMP_t *iopmp)
 {
     return iopmp->granularity;
 }
