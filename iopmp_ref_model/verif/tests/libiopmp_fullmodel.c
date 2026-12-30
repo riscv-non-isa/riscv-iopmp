@@ -4102,6 +4102,20 @@ int main(void)
     cfg.granularity = MIN_GRANULARITY;
     END_TEST();
 
+    START_TEST("Encode an entry with a granularity of 4 GiB");
+    cfg.granularity = (uint64_t)1 << 32;
+    FAIL_IF(libiopmp_setup(&iopmp, &cfg) != IOPMP_OK);
+    FAIL_IF(iopmp_get_granularity(&iopmp) != iopmp_dev.granularity);
+    /* An entry for a smaller region would permit the whole granule */
+    ret = iopmp_encode_entry(&iopmp, entries, 1, 0x800000000, 0x1000,
+                             IOPMP_ENTRY_R, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_ERR_INVALID_PARAMETER);
+    ret = iopmp_encode_entry(&iopmp, entries, 1, 0x800000000, cfg.granularity,
+                             IOPMP_ENTRY_R, 0, &num_encoded);
+    FAIL_IF(ret != IOPMP_OK || num_encoded != 1);
+    cfg.granularity = MIN_GRANULARITY;
+    END_TEST();
+
     START_TEST("Initialize when every unlocked entry is in use");
     /* A small entry array so that every entry can be occupied */
     cfg.entry_num = 8;
