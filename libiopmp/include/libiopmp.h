@@ -2549,6 +2549,11 @@ enum iopmp_error iopmp_get_entry_from_md(IOPMP_t *iopmp, uint32_t mdidx,
  *         \p num_entry is 0
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p idx_start or \p num_entry is out
  *         of bounds
+ *
+ * \note The entry registers do not hold prient_flag and private_data, so they
+ *       are set to IOPMP_PRIENT_ANY and 0. Set private_data before passing the
+ *       entries to iopmp_set_entries_with_md_permission(), or it revokes every
+ *       permission of their MDs
  */
 enum iopmp_error iopmp_get_entries(IOPMP_t *iopmp,
                                    struct iopmp_entry *entry_array,
