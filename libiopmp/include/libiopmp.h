@@ -1939,6 +1939,7 @@ enum iopmp_error iopmp_set_rrid_md_association(IOPMP_t *iopmp, uint32_t rrid,
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not implement SRCMD table
  *         format 2
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid or \p mdidx is out of bounds
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p r or \p w is NULL
  * \retval IOPMP_ERR_REG_IS_LOCKED if MD( \p mdidx ) has been locked by MDLCK
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p r or \p w do not match the
  *         actual values

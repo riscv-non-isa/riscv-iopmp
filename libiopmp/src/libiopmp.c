@@ -1351,6 +1351,10 @@ enum iopmp_error iopmp_set_md_permission(IOPMP_t *iopmp, uint32_t rrid,
         return IOPMP_ERR_OUT_OF_BOUNDS;
     }
 
+    if ((r == NULL) || (w == NULL)) {
+        return IOPMP_ERR_INVALID_PARAMETER;
+    }
+
     if ((iopmp->mdlck_md & ((uint64_t)1 << mdidx)) != 0U) {
         return IOPMP_ERR_REG_IS_LOCKED;
     }
