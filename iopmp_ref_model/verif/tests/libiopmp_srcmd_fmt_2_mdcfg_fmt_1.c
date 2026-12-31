@@ -377,6 +377,16 @@ int main(void)
             IOPMP_OK);
     FAIL_IF(read_srcmd_perm_64(5) != entries[0].private_data);
     END_TEST();
+
+    START_TEST("Read no permissions of RRIDs that do not exist");
+    /* SRCMD_PERM(H) resets to any value: RRID 0 and RRID 8 */
+    write_register(&iopmp_dev, SRCMD_PERM_ADDR(6), 0x3 | (0x1 << 16), 4);
+    FAIL_IF(iopmp_get_entry(&iopmp, &rb_entry, 6) != IOPMP_OK);
+    FAIL_IF(rb_entry.private_data != 0x3);
+    FAIL_IF(iopmp_set_entries_with_md_permission(&iopmp, &rb_entry, 6, 1) !=
+            IOPMP_OK);
+    FAIL_IF(read_srcmd_perm_64(6) != 0x3);
+    END_TEST();
 #endif
 
     return 0;
