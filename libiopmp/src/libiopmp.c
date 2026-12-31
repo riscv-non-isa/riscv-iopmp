@@ -209,13 +209,13 @@ enum iopmp_error iopmp_lock_rrid_transl(IOPMP_t *iopmp)
     return IOPMP_OK;
 }
 
-enum iopmp_error iopmp_set_enable(IOPMP_t *iopmp)
+void iopmp_set_enable(IOPMP_t *iopmp)
 {
     iopmp_assert(iopmp_is_initialized(iopmp));
 
     /* Already enabled. */
     if (iopmp->enable == 1U) {
-        return IOPMP_OK;
+        return;
     }
 
     /* HWCFG0.enable is mandatory W1SS bit */
@@ -226,8 +226,6 @@ enum iopmp_error iopmp_set_enable(IOPMP_t *iopmp)
         generic_enable(iopmp);
     }
     iopmp->enable = true;   /* update local cache */
-
-    return IOPMP_OK;
 }
 
 enum iopmp_error iopmp_set_prio_entry_num(IOPMP_t *iopmp, uint16_t *num_entry)
@@ -417,6 +415,11 @@ static enum iopmp_error poll_mdstall_common(IOPMP_t *iopmp,
         return IOPMP_ERR_NOT_SUPPORTED;
     }
 
+    /* Poll a stall only during one, and a resume only outside of one */
+    if ((iopmp->is_stalling == 1U) != stall_or_resume) {
+        return IOPMP_ERR_NOT_EXIST;
+    }
+
     if (done == NULL) {
         return IOPMP_ERR_INVALID_PARAMETER;
     }
@@ -435,20 +438,12 @@ static enum iopmp_error poll_mdstall_common(IOPMP_t *iopmp,
 enum iopmp_error iopmp_transactions_are_stalled(IOPMP_t *iopmp, bool polling,
                                                 bool *stalled)
 {
-    if (iopmp->is_stalling == 0U) {
-        return IOPMP_ERR_NOT_EXIST;
-    }
-
     return poll_mdstall_common(iopmp, polling, true, stalled);
 }
 
 enum iopmp_error iopmp_transactions_are_resumed(IOPMP_t *iopmp, bool polling,
                                                 bool *resumed)
 {
-    if (iopmp->is_stalling == 1U) {
-        return IOPMP_ERR_NOT_EXIST;
-    }
-
     return poll_mdstall_common(iopmp, polling, false, resumed);
 }
 
@@ -487,7 +482,9 @@ enum iopmp_error iopmp_probe_stall_by_md(IOPMP_t *iopmp, uint64_t *mds)
         } else {
             ret = generic_resume_transactions(iopmp, true);
         }
-    } else if (ret == IOPMP_ERR_ILLEGAL_VALUE) {
+        iopmp->is_stalling = (ret != IOPMP_OK) ? 1U : 0U;
+    } else if ((ret == IOPMP_ERR_ILLEGAL_VALUE) &&
+               (iopmp->is_stalling == 0U)) {
         /* A narrower read-back is the answer, not a failure, and
          * stall_by_mds() has already resumed on our behalf */
         ret = IOPMP_OK;
@@ -511,7 +508,7 @@ enum iopmp_error iopmp_probe_stall_by_md(IOPMP_t *iopmp, uint64_t *mds)
  * \param[out] stat             The pointer to store the RRIDSCP.stat
  *
  * \retval IOPMP_OK if successes
- * \retval IOPMP_ERR_INVALID_PARAMETER if given \p rrid is NULL or invalid
+ * \retval IOPMP_ERR_INVALID_PARAMETER if given \p rrid or \p stat is NULL
  * \retval IOPMP_ERR_OUT_OF_BOUNDS if given \p rrid is out of bounds
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall by RRID
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p rrid does not match the
@@ -757,13 +754,13 @@ enum iopmp_error iopmp_lock_entries(IOPMP_t *iopmp, uint32_t *entry_num,
     return ret;
 }
 
-enum iopmp_error iopmp_lock_err_cfg(IOPMP_t *iopmp)
+void iopmp_lock_err_cfg(IOPMP_t *iopmp)
 {
     iopmp_assert(iopmp_is_initialized(iopmp));
 
     /* Already locked? */
     if (iopmp->err_cfg_lock == 1U) {
-        return IOPMP_OK;
+        return;
     }
 
     /* ERR_CFG.l is mandatory W1SS bit */
@@ -775,8 +772,6 @@ enum iopmp_error iopmp_lock_err_cfg(IOPMP_t *iopmp)
         generic_lock_err_cfg(iopmp);
     }
     iopmp->err_cfg_lock = true; /* update local cache */
-
-    return IOPMP_OK;
 }
 
 enum iopmp_error iopmp_set_global_intr(IOPMP_t *iopmp, bool enable)
@@ -1061,7 +1056,7 @@ enum iopmp_error iopmp_check_pending_interrupt(IOPMP_t *iopmp, bool *pending)
     return IOPMP_OK;
 }
 
-enum iopmp_error iopmp_invalidate_error(IOPMP_t *iopmp)
+void iopmp_invalidate_error(IOPMP_t *iopmp)
 {
     iopmp_assert(iopmp_is_initialized(iopmp));
 
@@ -1075,8 +1070,6 @@ enum iopmp_error iopmp_invalidate_error(IOPMP_t *iopmp)
     } else {
         generic_invalidate_error(iopmp);
     }
-
-    return IOPMP_OK;
 }
 
 enum iopmp_error iopmp_capture_error(IOPMP_t *iopmp,
@@ -1354,6 +1347,10 @@ enum iopmp_error iopmp_set_md_permission(IOPMP_t *iopmp, uint32_t rrid,
         return IOPMP_ERR_OUT_OF_BOUNDS;
     }
 
+    if ((r == NULL) || (w == NULL)) {
+        return IOPMP_ERR_INVALID_PARAMETER;
+    }
+
     if ((iopmp->mdlck_md & ((uint64_t)1 << mdidx)) != 0U) {
         return IOPMP_ERR_REG_IS_LOCKED;
     }
@@ -1398,13 +1395,7 @@ static enum iopmp_error set_md_permission_multi_nocheck(
 /* Whether SRCMD_PERM(H) value @perm gives permissions only to existing RRIDs */
 static bool check_srcmd_perm_rrid(IOPMP_t *iopmp, uint64_t perm)
 {
-    uint64_t implemented = UINT64_MAX;
-
-    if (iopmp->rrid_num < IOPMP_MAX_RRID_SRCMD_FMT_2) {
-        implemented = ((uint64_t)1 << (2U * (uint32_t)iopmp->rrid_num)) - 1U;
-    }
-
-    return (perm & ~implemented) == 0U;
+    return (perm & ~get_srcmd_perm_mask(iopmp)) == 0U;
 }
 
 enum iopmp_error iopmp_set_md_permission_multi(IOPMP_t *iopmp, uint32_t mdidx,
@@ -1736,6 +1727,8 @@ enum iopmp_error iopmp_sps_set_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
                                            uint64_t *mds_x)
 {
     enum iopmp_error ret;
+    uint64_t grant_w = mds_set_w;
+    uint64_t grant_x = mds_set_x;
 
     iopmp_assert(iopmp_is_initialized(iopmp));
 
@@ -1759,20 +1752,24 @@ enum iopmp_error iopmp_sps_set_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
         return ret;
     }
 
-    ret = sps_apply(iopmp, rrid, mds_set_r, mds_clr_r, mds_r,
-                    IOPMP_SPS_PERM_R);
-    if (ret != IOPMP_OK) {
-        return ret;
+    /* After a mismatch, still clear permissions but grant no new ones */
+    if (sps_apply(iopmp, rrid, mds_set_r, mds_clr_r, mds_r,
+                  IOPMP_SPS_PERM_R) != IOPMP_OK) {
+        ret = IOPMP_ERR_ILLEGAL_VALUE;
+        grant_w = 0U;
+        grant_x = 0U;
+    }
+    if (sps_apply(iopmp, rrid, grant_w, mds_clr_w, mds_w,
+                  IOPMP_SPS_PERM_W) != IOPMP_OK) {
+        ret = IOPMP_ERR_ILLEGAL_VALUE;
+        grant_x = 0U;
+    }
+    if (sps_apply(iopmp, rrid, grant_x, mds_clr_x, mds_x,
+                  IOPMP_SPS_PERM_X) != IOPMP_OK) {
+        ret = IOPMP_ERR_ILLEGAL_VALUE;
     }
 
-    ret = sps_apply(iopmp, rrid, mds_set_w, mds_clr_w, mds_w,
-                    IOPMP_SPS_PERM_W);
-    if (ret != IOPMP_OK) {
-        return ret;
-    }
-
-    return sps_apply(iopmp, rrid, mds_set_x, mds_clr_x, mds_x,
-                     IOPMP_SPS_PERM_X);
+    return ret;
 }
 
 enum iopmp_error iopmp_sps_get_rrid_md_rwx(IOPMP_t *iopmp, uint32_t rrid,
@@ -2461,8 +2458,8 @@ enum iopmp_error iopmp_encode_entry(IOPMP_t *iopmp, struct iopmp_entry *entries,
         return IOPMP_ERR_NOT_AVAILABLE;
     }
 
-    if ((IS_ALIGNED(addr, (uint64_t)iopmp->granularity) == 0U) ||
-        (IS_ALIGNED(size, (uint64_t)iopmp->granularity) == 0U)) {
+    if ((IS_ALIGNED(addr, iopmp->granularity) == 0U) ||
+        (IS_ALIGNED(size, iopmp->granularity) == 0U)) {
         return IOPMP_ERR_INVALID_PARAMETER;
     }
 
@@ -2800,6 +2797,12 @@ enum iopmp_error iopmp_get_entries(IOPMP_t *iopmp,
 
     if (!check_entry_idx_range(iopmp, idx_start, num_entry)) {
         return IOPMP_ERR_OUT_OF_BOUNDS;
+    }
+
+    /* The setters read these, but get_entries may have nothing to set */
+    for (uint32_t i = 0; i < num_entry; i++) {
+        entry_array[i].prient_flag = IOPMP_PRIENT_ANY;
+        entry_array[i].private_data = 0U;
     }
 
     /* Read IOPMP entries from IOPMP registers */

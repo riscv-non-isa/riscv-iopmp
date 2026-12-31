@@ -10,6 +10,7 @@
 #include "test_utils.h"
 
 #include "libiopmp.h"
+#include "libiopmp_def.h"
 
 // Create IOPMP instance
 iopmp_dev_t iopmp_dev = {0};
@@ -71,6 +72,19 @@ static int check_srcmd_fmt_0_apis_refused(IOPMP_t *iopmp)
     }
 
     return 0;
+}
+
+static uint64_t fake_set_md_lock_mds;
+
+static enum iopmp_error fake_set_md_lock(IOPMP_t *iopmp, uint64_t *mds,
+                                         bool lock)
+{
+    (void)iopmp;
+    (void)lock;
+    fake_set_md_lock_mds = *mds;
+    /* MDLCK(H) is WARL: lock the next MD as well */
+    *mds |= *mds << 1;
+    return IOPMP_OK;
 }
 
 int main(void)
@@ -147,6 +161,13 @@ int main(void)
     FAIL_IF(read_srcmd_perm_64(1) != ((uint64_t)0x1 << 6));
     END_TEST();
 
+    START_TEST("Set a single RRID's permission with invalid arguments");
+    FAIL_IF(iopmp_set_md_permission(&iopmp, 3, 1, NULL, &val_bool) !=
+            IOPMP_ERR_INVALID_PARAMETER);
+    FAIL_IF(iopmp_set_md_permission(&iopmp, 3, 1, &val_bool, NULL) !=
+            IOPMP_ERR_INVALID_PARAMETER);
+    END_TEST();
+
     START_TEST("Set every RRID's permission to a MD at once");
     {
         IOPMP_SRCMD_PERM_CFG_t perm_cfg;
@@ -174,6 +195,25 @@ int main(void)
 
         FAIL_IF(iopmp_set_md_permission(&iopmp, 0, 4, &r, &w) !=
                 IOPMP_ERR_REG_IS_LOCKED);
+    }
+    END_TEST();
+
+    START_TEST("Locking a MD's SRCMD table dispatches a set_md_lock override");
+    {
+        const struct iopmp_operations_override ops = {
+            .set_md_lock = fake_set_md_lock,
+        };
+        IOPMP_t iopmp_ovr = iopmp;
+
+        iopmp_ovr.ops_override = &ops;
+        FAIL_IF(iopmp_lock_srcmd_table_fmt_2(&iopmp_ovr, 5) != IOPMP_OK);
+        FAIL_IF(fake_set_md_lock_mds != ((uint64_t)0x1 << 5));
+        /* MD 4 was locked before, and MD 6 together with MD 5 */
+        for (uint32_t m = 4; m < 8; m++) {
+            FAIL_IF(iopmp_is_srcmd_table_fmt_2_locked(&iopmp_ovr, m,
+                                                      &val_bool) != IOPMP_OK);
+            FAIL_IF(val_bool != (m < 7));
+        }
     }
     END_TEST();
 

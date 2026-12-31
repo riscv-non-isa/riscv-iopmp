@@ -79,6 +79,9 @@ extern const struct iopmp_driver iopmp_drv_vendor_example;
 
 static enum iopmp_error vendor_example_init(IOPMP_t *iopmp, uintptr_t addr)
 {
+    enum iopmp_error ret;
+    uint32_t entrylck;
+
     /*
      * Let libiopmp bring the instance up the standard way, with the table in
      * place from the start. It is installed per instance, so a conforming
@@ -86,10 +89,24 @@ static enum iopmp_error vendor_example_init(IOPMP_t *iopmp, uintptr_t addr)
      * operations. A driver whose hardware cannot be initialized this way
      * writes its own initialization instead of calling this.
      */
-    return iopmp_drv_init_common(iopmp, addr,
-                                 iopmp_drv_vendor_example.srcmd_fmt,
-                                 iopmp_drv_vendor_example.mdcfg_fmt,
-                                 &vendor_example_ops);
+    ret = iopmp_drv_init_common(iopmp, addr,
+                                iopmp_drv_vendor_example.srcmd_fmt,
+                                iopmp_drv_vendor_example.mdcfg_fmt,
+                                &vendor_example_ops);
+    if (ret != IOPMP_OK) {
+        return ret;
+    }
+
+    /*
+     * The common initialization read ENTRYLCK at its standard address. Correct
+     * what it cached, and detect the granularity again with the right lock.
+     */
+    entrylck = io_read32(iopmp->addr + VENDOR_ENTRYLCK_BASE);
+    iopmp->entrylck_lock = (uint8_t)EXTRACT_FIELD(entrylck, VENDOR_ENTRYLCK_L);
+    iopmp->entrylck_f = (uint16_t)EXTRACT_FIELD(entrylck, VENDOR_ENTRYLCK_F);
+    detect_entry_addr_bits(iopmp);
+
+    return IOPMP_OK;
 }
 
 const struct iopmp_driver iopmp_drv_vendor_example = {

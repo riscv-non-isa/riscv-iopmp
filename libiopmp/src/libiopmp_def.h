@@ -30,10 +30,9 @@
  * built-in implementation. A driver fills in only what its hardware does
  * differently and points iopmp->ops_override at the result.
  *
- * Two things need that. The SRCMD_FMT=2/MDCFG_FMT=1 driver writes
- * SRCMD_PERM(H) alongside each entry when K=1. And silicon built against a
+ * The choice is made per instance, not per build, so silicon built against a
  * specification older than the one libiopmp targets can share an image with a
- * conforming instance, because the choice is made per instance, not per build.
+ * conforming instance.
  */
 struct iopmp_operations_override {
     /**************************************************************************/
@@ -54,7 +53,10 @@ struct iopmp_operations_override {
     /** Set the RRID tagged to outgoing transactions. */
     enum iopmp_error (*set_rrid_transl)(IOPMP_t *iopmp, uint16_t *rrid_transl);
 
-    /** Stall the transactions related to MDs bitmap. */
+    /**
+     * Stall the transactions related to MDs bitmap. Set is_stalling to 1 if an
+     * error leaves them stalled.
+     */
     enum iopmp_error (*stall_by_mds)(IOPMP_t *iopmp, uint64_t *mds,
                                      bool exempt, bool polling);
 
@@ -120,7 +122,8 @@ struct iopmp_operations_override {
 
     /**
      * Get the values of entry[@index_start]~entry[@idx_start+@num_entry-1] to
-     * given @entry_array from IOPMP instance.
+     * given @entry_array from IOPMP instance. Set private_data to SRCMD_PERM(H)
+     * if SRCMD_FMT=2 and K=1, with 0 for RRIDs that do not exist.
      */
     void (*get_entries)(IOPMP_t *iopmp, struct iopmp_entry *entry_array,
                         uint32_t idx_start, uint32_t num_entry);
@@ -135,7 +138,10 @@ struct iopmp_operations_override {
     /**************************************************************************/
     /* Operations whose implementation depends on SRCMD_FMT and MDCFG_FMT     */
     /**************************************************************************/
-    /** Lock the MDs based on given bitmap @mds. Lock MDLCK if @lock is true. */
+    /**
+     * Lock the MDs based on given bitmap @mds, and output every locked MD to
+     * it. Lock MDLCK if @lock is true.
+     */
     enum iopmp_error (*set_md_lock)(IOPMP_t *iopmp, uint64_t *mds, bool lock);
 
     /** Lock MDCFG(0) ~ MDCFG(@md_num - 1). Lock MDCFGLCK if @lock is true. */
@@ -153,7 +159,10 @@ struct iopmp_operations_override {
     enum iopmp_error (*set_md_permission)(IOPMP_t *iopmp, uint32_t rrid,
                                           uint32_t mdidx, bool *r, bool *w);
 
-    /** Set multiple RRIDs' read, write and instruction permissions to MD */
+    /**
+     * Set multiple RRIDs' read, write and instruction permissions to MD. If
+     * SRCMD_PERM(H) is at another address, override get_entries as well.
+     */
     enum iopmp_error (*set_md_permission_multi)(IOPMP_t *iopmp, uint32_t mdidx,
                                                 IOPMP_SRCMD_PERM_CFG_t *cfg);
 

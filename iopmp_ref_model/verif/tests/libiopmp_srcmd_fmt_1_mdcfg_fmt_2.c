@@ -191,7 +191,7 @@ int main(void)
     END_TEST();
 
     START_TEST("HWCFG3.md_entry_num is locked by HWCFG0.enable");
-    FAIL_IF(iopmp_set_enable(&iopmp) != IOPMP_OK);
+    iopmp_set_enable(&iopmp);
     val_u32 = 3;
     FAIL_IF(iopmp_set_md_entry_num(&iopmp, &val_u32) !=
             IOPMP_ERR_REG_IS_LOCKED);

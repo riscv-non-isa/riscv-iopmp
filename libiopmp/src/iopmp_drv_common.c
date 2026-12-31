@@ -485,13 +485,10 @@ void detect_entry_addr_bits(IOPMP_t *iopmp)
 {
     uint64_t val = 0;
     uintptr_t entry;
-    uint32_t entrylck_f;
     uint32_t i;
 
-    entrylck_f = EXTRACT_FIELD(io_read32(iopmp->addr + IOPMP_ENTRYLCK_BASE),
-                               IOPMP_ENTRYLCK_F);
     /*Search for an unlocked and unused entry that we can safely use to detect*/
-    for (i = entrylck_f; i < iopmp->entry_num; i++) {
+    for (i = iopmp->entrylck_f; i < iopmp->entry_num; i++) {
         entry = get_addr_of_entry(iopmp, i);
         /* One read per field, so a used entry costs a single read */
         if (io_read32(entry + IOPMP_ENTRY_CFG_BASE) != 0U) {
@@ -520,8 +517,11 @@ void detect_entry_addr_bits(IOPMP_t *iopmp)
         break;
     }
 
-    /* Every entry is locked or in use, so leave both values unknown (0) */
-    if (val == 0U) {
+    /*
+     * Leave both values unknown (0) if every entry is locked or in use, or if
+     * the granularity does not fit in 64 bits
+     */
+    if ((val << 2) == 0U) {
         iopmp->entry_addr_bits = 0U;
         iopmp->granularity = 0U;
     } else {
@@ -534,7 +534,7 @@ void detect_entry_addr_bits(IOPMP_t *iopmp)
          * pmpaddr0. If G is the index of the least significant bit set, the
          * PMP granularity is 2^(G+2) bytes.
          */
-        iopmp->granularity = (uint32_t)1U << ((uint32_t)iopmp_ctzll(val) + 2U);
+        iopmp->granularity = (uint64_t)1U << ((uint32_t)iopmp_ctzll(val) + 2U);
     }
 }
 
@@ -595,8 +595,8 @@ enum iopmp_error generic_set_rrid_transl(IOPMP_t *iopmp, uint16_t *rrid_transl)
  * \param[in] iopmp             The IOPMP instance to be resumed
  *
  * \retval IOPMP_OK if successes
- * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
- *         actual value
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if MDSTALL.md or MDSTALLH.mdh does not read
+ *         back as 0
  */
 static enum iopmp_error resume_transactions_common(IOPMP_t *iopmp)
 {
@@ -666,8 +666,17 @@ static enum iopmp_error stall_by_mds_common(IOPMP_t *iopmp, uint64_t *mds,
     rb_mdstall_md = EXTRACT_FIELD(rb_mdstall_md, IOPMP_MDSTALL_MD);
     *mds = ((uint64_t)rb_mdstallh << 31) | rb_mdstall_md;
     if (rb_mdstallh != mdstallh || rb_mdstall_md != mdstall_md) {
+        enum iopmp_error ret;
+
         /* Resume transactions due to error */
-        (void)resume_transactions_common(iopmp);
+        if ((iopmp->ops_override != NULL) &&
+            (iopmp->ops_override->resume_transactions != NULL)) {
+            ret = iopmp->ops_override->resume_transactions(iopmp, false);
+        } else {
+            ret = resume_transactions_common(iopmp);
+        }
+        /* If that failed, let the caller resume them again */
+        iopmp->is_stalling = (ret != IOPMP_OK) ? 1U : 0U;
         return IOPMP_ERR_ILLEGAL_VALUE;
     }
 
@@ -686,6 +695,19 @@ static void polling_mdstall(IOPMP_t *iopmp)
     } while(EXTRACT_FIELD(mdstall, IOPMP_MDSTALL_IS_BUSY) != 0U);
 }
 
+/**
+ * \brief Wait until the last stall or resume has taken effect
+ */
+static void wait_mdstall(IOPMP_t *iopmp, bool stall_or_resume)
+{
+    if ((iopmp->ops_override != NULL) &&
+        (iopmp->ops_override->poll_mdstall != NULL)) {
+        (void)iopmp->ops_override->poll_mdstall(iopmp, true, stall_or_resume);
+    } else {
+        polling_mdstall(iopmp);
+    }
+}
+
 enum iopmp_error generic_stall_by_mds(IOPMP_t *iopmp, uint64_t *mds,
                                       bool exempt, bool polling)
 {
@@ -697,7 +719,7 @@ enum iopmp_error generic_stall_by_mds(IOPMP_t *iopmp, uint64_t *mds,
     }
 
     if (polling) {
-        polling_mdstall(iopmp);
+        wait_mdstall(iopmp, true);
     }
 
     return IOPMP_OK;
@@ -713,7 +735,7 @@ enum iopmp_error generic_resume_transactions(IOPMP_t *iopmp, bool polling)
     }
 
     if (polling) {
-        polling_mdstall(iopmp);
+        wait_mdstall(iopmp, false);
     }
 
     return IOPMP_OK;
@@ -850,7 +872,7 @@ enum iopmp_error generic_set_msi_info(IOPMP_t *iopmp, uint64_t *msiaddr64,
         io_write32(iopmp->addr + IOPMP_ERR_MSIADDRH_BASE, err_msiaddrh);
 
         /*
-         * ERR_MSIADDR.msiaddr abd ERR_MSIADDRH.msiaddrh are WARL fields.
+         * ERR_MSIADDR.msiaddr and ERR_MSIADDRH.msiaddrh are WARL fields.
          * Read them back to check the values.
          */
         rb_err_msiaddrh = io_read32(iopmp->addr + IOPMP_ERR_MSIADDRH_BASE);
@@ -1021,7 +1043,15 @@ void generic_get_entries(IOPMP_t *iopmp, struct iopmp_entry *entry_array,
 {
     uintptr_t e = get_addr_of_entry(iopmp, idx_start);
     uint32_t addr, addrh = 0, cfg;
+    uint32_t num_perm = 0U;
     uint32_t i;
+
+    /* At K=1 entry i is the only entry of MD i */
+    if ((iopmp->srcmd_fmt == IOPMP_SRCMD_FMT_2) &&
+        (iopmp->mdcfg_fmt != IOPMP_MDCFG_FMT_0) &&
+        (iopmp->md_entry_num == 0U)) {
+        num_perm = iopmp->md_num;
+    }
 
     for (i = 0; i < num_entry; i++) {
         /* Read ENTRY_ADDR(idx), ENTRY_ADDRH(idx), and ENTRY_CFG(idx) from IP */
@@ -1033,6 +1063,11 @@ void generic_get_entries(IOPMP_t *iopmp, struct iopmp_entry *entry_array,
         /* Store into data structure */
         entry_array[i].addr = reg_pair_to_64(addrh, addr);
         entry_array[i].cfg = cfg;
+        if ((idx_start + i) < num_perm) {
+            entry_array[i].private_data =
+                read_srcmd_perm_64(iopmp, idx_start + i) &
+                get_srcmd_perm_mask(iopmp);
+        }
 
         e += IOPMP_ENTRY_STRIDE;
     }
@@ -1141,11 +1176,23 @@ enum iopmp_error srcmd_fmt_0_lock_srcmd_table(IOPMP_t *iopmp, uint32_t rrid,
 enum iopmp_error srcmd_fmt_2_lock_srcmd_table(IOPMP_t *iopmp, uint32_t rrid,
                                               uint32_t mdidx)
 {
+    enum iopmp_error ret;
     uint64_t mds = (uint64_t)1 << mdidx;
 
     (void)rrid;     /* SRCMD_FMT=2 locks the SRCMD table per MD */
 
-    return srcmd_fmt_0_2_set_md_lock(iopmp, &mds, false);
+    if ((iopmp->ops_override != NULL) &&
+        (iopmp->ops_override->set_md_lock != NULL)) {
+        ret = iopmp->ops_override->set_md_lock(iopmp, &mds, false);
+    } else {
+        ret = srcmd_fmt_0_2_set_md_lock(iopmp, &mds, false);
+    }
+    /* MDLCK(H) is WARL, so it may have locked other MDs as well */
+    if (ret == IOPMP_OK) {
+        iopmp->mdlck_md |= mds;
+    }
+
+    return ret;
 }
 
 enum iopmp_error mdcfg_fmt_0_lock_mdcfg(IOPMP_t *iopmp, uint32_t *md_num,

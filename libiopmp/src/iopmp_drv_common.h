@@ -205,7 +205,7 @@ enum iopmp_error srcmd_fmt_0_set_association_rrid_md(IOPMP_t *iopmp,
  * \param[in] iopmp             The IOPMP instance to be set
  * \param[in,out] mds           Input the MD bitmap to be locked. Output WARL
  *                              value
- * \param[in] mdlck_lock        Set 1 to lock MDLCK and MDLCKH registers
+ * \param[in] lock_mdlck        Set 1 to lock MDLCK and MDLCKH registers
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written value does not match the
@@ -213,7 +213,7 @@ enum iopmp_error srcmd_fmt_0_set_association_rrid_md(IOPMP_t *iopmp,
  *
  * \note This operation is only supported by SRCMD_FMT=0 or SRCMD_FMT=2
  * \note If MDLCK.l has already been set to 1, this API always expects
- *       \p mdlck_lock be 1.
+ *       \p lock_mdlck be 1.
  */
 enum iopmp_error srcmd_fmt_0_2_set_md_lock(IOPMP_t *iopmp, uint64_t *mds,
                                            bool lock_mdlck);
@@ -242,8 +242,8 @@ enum iopmp_error srcmd_fmt_0_lock_srcmd_table(IOPMP_t *iopmp, uint32_t rrid,
  *
  * \retval IOPMP_OK if successes
  * \retval IOPMP_ERR_REG_IS_LOCKED if MDLCK has been locked
- * \retval IOPMP_ERR_ILLEGAL_VALUE if the written value does not match the
- *         actual value. The actual values are output in \p mds
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if MD( \p mdidx ) is not locked after the
+ *         write
  *
  * \note This operation is only supported by SRCMD_FMT=2
  */
@@ -295,7 +295,7 @@ void mdcfg_fmt_1_2_get_md_entry_top(IOPMP_t *iopmp, uint32_t mdidx,
  * \brief Set the value of MDCFG(mdidx).t
  *
  * \param[in] iopmp             The IOPMP instance to be set
- * \param[in] mds               The index of MD to be set
+ * \param[in] mdidx             The index of MD to be set
  * \param[in,out] entry_top     Input the value of MDCFG.t and output WARL value
  *
  * \retval IOPMP_OK if successes
@@ -409,6 +409,24 @@ void generic_enable(IOPMP_t *iopmp);
 void generic_get_and_clear_msi_werr(IOPMP_t *iopmp, bool *msi_werr);
 
 /**
+ * \brief Get the bits of SRCMD_PERM(H) that belong to existing RRIDs
+ *
+ * \param[in] iopmp             The IOPMP instance to be read
+ *
+ * \return The mask of {SRCMD_PERM(H) | SRCMD_PERM}
+ */
+static inline uint64_t get_srcmd_perm_mask(const IOPMP_t *iopmp)
+{
+    uint64_t mask = UINT64_MAX;
+
+    if (iopmp->rrid_num < IOPMP_MAX_RRID_SRCMD_FMT_2) {
+        mask = ((uint64_t)1 << (2U * (uint32_t)iopmp->rrid_num)) - 1U;
+    }
+
+    return mask;
+}
+
+/**
  * \brief Get the global entries from IOPMP
  *
  * \param[in] iopmp             The IOPMP instance to be read
@@ -512,8 +530,8 @@ bool generic_poll_mdstall(IOPMP_t *iopmp, bool polling, bool stall_or_resume);
  *                              resuming takes effect
  *
  * \retval IOPMP_OK if successes
- * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
- *         actual value
+ * \retval IOPMP_ERR_ILLEGAL_VALUE if MDSTALL.md or MDSTALLH.mdh does not read
+ *         back as 0
  */
 enum iopmp_error generic_resume_transactions(IOPMP_t *iopmp, bool polling);
 
