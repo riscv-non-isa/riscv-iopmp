@@ -82,6 +82,8 @@ static enum iopmp_error fake_set_md_lock(IOPMP_t *iopmp, uint64_t *mds,
     (void)iopmp;
     (void)lock;
     fake_set_md_lock_mds = *mds;
+    /* MDLCK(H) is WARL: lock the next MD as well */
+    *mds |= *mds << 1;
     return IOPMP_OK;
 }
 
@@ -206,6 +208,12 @@ int main(void)
         iopmp_ovr.ops_override = &ops;
         FAIL_IF(iopmp_lock_srcmd_table_fmt_2(&iopmp_ovr, 5) != IOPMP_OK);
         FAIL_IF(fake_set_md_lock_mds != ((uint64_t)0x1 << 5));
+        /* MD 4 was locked before, and MD 6 together with MD 5 */
+        for (uint32_t m = 4; m < 8; m++) {
+            FAIL_IF(iopmp_is_srcmd_table_fmt_2_locked(&iopmp_ovr, m,
+                                                      &val_bool) != IOPMP_OK);
+            FAIL_IF(val_bool != (m < 7));
+        }
     }
     END_TEST();
 
