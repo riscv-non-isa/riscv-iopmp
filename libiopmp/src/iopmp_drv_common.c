@@ -1172,16 +1172,23 @@ enum iopmp_error srcmd_fmt_0_lock_srcmd_table(IOPMP_t *iopmp, uint32_t rrid,
 enum iopmp_error srcmd_fmt_2_lock_srcmd_table(IOPMP_t *iopmp, uint32_t rrid,
                                               uint32_t mdidx)
 {
+    enum iopmp_error ret;
     uint64_t mds = (uint64_t)1 << mdidx;
 
     (void)rrid;     /* SRCMD_FMT=2 locks the SRCMD table per MD */
 
     if ((iopmp->ops_override != NULL) &&
         (iopmp->ops_override->set_md_lock != NULL)) {
-        return iopmp->ops_override->set_md_lock(iopmp, &mds, false);
+        ret = iopmp->ops_override->set_md_lock(iopmp, &mds, false);
     } else {
-        return srcmd_fmt_0_2_set_md_lock(iopmp, &mds, false);
+        ret = srcmd_fmt_0_2_set_md_lock(iopmp, &mds, false);
     }
+    /* MDLCK(H) is WARL, so it may have locked other MDs as well */
+    if (ret == IOPMP_OK) {
+        iopmp->mdlck_md |= mds;
+    }
+
+    return ret;
 }
 
 enum iopmp_error mdcfg_fmt_0_lock_mdcfg(IOPMP_t *iopmp, uint32_t *md_num,

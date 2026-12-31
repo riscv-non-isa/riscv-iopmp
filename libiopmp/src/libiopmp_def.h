@@ -138,7 +138,10 @@ struct iopmp_operations_override {
     /**************************************************************************/
     /* Operations whose implementation depends on SRCMD_FMT and MDCFG_FMT     */
     /**************************************************************************/
-    /** Lock the MDs based on given bitmap @mds. Lock MDLCK if @lock is true. */
+    /**
+     * Lock the MDs based on given bitmap @mds, and output every locked MD to
+     * it. Lock MDLCK if @lock is true.
+     */
     enum iopmp_error (*set_md_lock)(IOPMP_t *iopmp, uint64_t *mds, bool lock);
 
     /** Lock MDCFG(0) ~ MDCFG(@md_num - 1). Lock MDCFGLCK if @lock is true. */
