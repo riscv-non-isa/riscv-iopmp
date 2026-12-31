@@ -4162,6 +4162,21 @@ int main(void)
     cfg.granularity = MIN_GRANULARITY;
     END_TEST();
 
+    START_TEST("Do not encode an entry if the granularity exceeds 64 bits");
+    cfg.granularity = (uint64_t)1 << 63;
+    /* ENTRY_ADDRH(0) keeps only address[65:64] */
+    hardwire_addr = cfg.entryoffset + 4;
+    hardwire_zero_bits = 0x1 << 29;
+    ret = libiopmp_setup(&iopmp, &cfg);
+    hardwire_addr = UINTPTR_MAX;
+    FAIL_IF(ret != IOPMP_OK);
+    FAIL_IF(iopmp_get_granularity(&iopmp) != 0);
+    ret = iopmp_encode_entry(&iopmp, entries, 1, 0, 0x1000, IOPMP_ENTRY_R, 0,
+                             &num_encoded);
+    FAIL_IF(ret != IOPMP_ERR_NOT_AVAILABLE);
+    cfg.granularity = MIN_GRANULARITY;
+    END_TEST();
+
     START_TEST("Initialize when every unlocked entry is in use");
     /* A small entry array so that every entry can be occupied */
     cfg.entry_num = 8;
