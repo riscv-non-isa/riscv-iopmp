@@ -1363,7 +1363,8 @@ enum iopmp_error iopmp_set_rrid_transl(IOPMP_t *iopmp, uint16_t *rrid_transl);
  * \retval IOPMP_ERR_NOT_SUPPORTED if \p iopmp does not support stall
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds is NULL
  * \retval IOPMP_ERR_ILLEGAL_VALUE if the written \p mds does not match the
- *         actual value. The actual value is output via \p mds
+ *         actual value. The actual value is output via \p mds. The stall is
+ *         undone; if that fails, call iopmp_resume_transactions() again
  * \retval IOPMP_ERR_NOT_ALLOWED if MDSTALL has already been written and
  *         libiopmp expects user resumes the transactions first
  *
@@ -1442,7 +1443,7 @@ enum iopmp_error iopmp_transactions_are_resumed(IOPMP_t *iopmp, bool polling,
  * \retval IOPMP_ERR_INVALID_PARAMETER if given \p mds is NULL
  * \retval IOPMP_ERR_NOT_ALLOWED if \p iopmp is already stalling transactions
  * \retval IOPMP_ERR_ILLEGAL_VALUE if MDSTALL.md or MDSTALLH.mdh does not read
- *         back as 0 after the resume
+ *         back as 0 after the resume. Call iopmp_resume_transactions() again
  *
  * \note The probe stalls the transactions of the selected MDs for as long as
  *       it runs. Call it while that is acceptable, typically before

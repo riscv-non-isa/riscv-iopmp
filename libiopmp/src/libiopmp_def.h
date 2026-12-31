@@ -53,7 +53,10 @@ struct iopmp_operations_override {
     /** Set the RRID tagged to outgoing transactions. */
     enum iopmp_error (*set_rrid_transl)(IOPMP_t *iopmp, uint16_t *rrid_transl);
 
-    /** Stall the transactions related to MDs bitmap. */
+    /**
+     * Stall the transactions related to MDs bitmap. Set is_stalling to 1 if an
+     * error leaves them stalled.
+     */
     enum iopmp_error (*stall_by_mds)(IOPMP_t *iopmp, uint64_t *mds,
                                      bool exempt, bool polling);
 

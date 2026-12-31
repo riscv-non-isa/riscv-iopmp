@@ -663,13 +663,17 @@ static enum iopmp_error stall_by_mds_common(IOPMP_t *iopmp, uint64_t *mds,
     rb_mdstall_md = EXTRACT_FIELD(rb_mdstall_md, IOPMP_MDSTALL_MD);
     *mds = ((uint64_t)rb_mdstallh << 31) | rb_mdstall_md;
     if (rb_mdstallh != mdstallh || rb_mdstall_md != mdstall_md) {
+        enum iopmp_error ret;
+
         /* Resume transactions due to error */
         if ((iopmp->ops_override != NULL) &&
             (iopmp->ops_override->resume_transactions != NULL)) {
-            (void)iopmp->ops_override->resume_transactions(iopmp, false);
+            ret = iopmp->ops_override->resume_transactions(iopmp, false);
         } else {
-            (void)resume_transactions_common(iopmp);
+            ret = resume_transactions_common(iopmp);
         }
+        /* If that failed, let the caller resume them again */
+        iopmp->is_stalling = (ret != IOPMP_OK) ? 1U : 0U;
         return IOPMP_ERR_ILLEGAL_VALUE;
     }
 

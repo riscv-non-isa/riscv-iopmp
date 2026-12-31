@@ -482,7 +482,9 @@ enum iopmp_error iopmp_probe_stall_by_md(IOPMP_t *iopmp, uint64_t *mds)
         } else {
             ret = generic_resume_transactions(iopmp, true);
         }
-    } else if (ret == IOPMP_ERR_ILLEGAL_VALUE) {
+        iopmp->is_stalling = (ret != IOPMP_OK) ? 1U : 0U;
+    } else if ((ret == IOPMP_ERR_ILLEGAL_VALUE) &&
+               (iopmp->is_stalling == 0U)) {
         /* A narrower read-back is the answer, not a failure, and
          * stall_by_mds() has already resumed on our behalf */
         ret = IOPMP_OK;
