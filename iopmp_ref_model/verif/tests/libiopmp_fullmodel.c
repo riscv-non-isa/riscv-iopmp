@@ -114,6 +114,13 @@ static enum iopmp_error fake_resume_transactions(IOPMP_t *iopmp, bool polling)
     return IOPMP_OK;
 }
 
+static enum iopmp_error fake_failed_resume(IOPMP_t *iopmp, bool polling)
+{
+    (void)iopmp;
+    (void)polling;
+    return IOPMP_ERR_ILLEGAL_VALUE;
+}
+
 static struct iopmp_operations_override fake_ops_override = {
     .set_global_intr = fake_set_global_intr,
     .invalidate_error = fake_invalidate_error,
@@ -4311,6 +4318,30 @@ int main(void)
         hardwire_addr = UINTPTR_MAX;
         FAIL_IF(ret != IOPMP_ERR_ILLEGAL_VALUE);
         FAIL_IF(fake_resume_transactions_hits != 1);
+    }
+    END_TEST();
+
+    START_TEST("Resume again after the stall of a probe is not undone");
+    {
+        const struct iopmp_operations_override ops = {
+            .resume_transactions = fake_failed_resume,
+        };
+        IOPMP_t iopmp_ovr;
+
+        /* MDSTALL.md can select every MD, then every MD but MD(3) */
+        for (int i = 0; i < 2; i++) {
+            FAIL_IF(libiopmp_setup(&iopmp_ovr, &cfg) != IOPMP_OK);
+            iopmp_ovr.ops_override = &ops;
+            hardwire_addr = (i == 0) ? UINTPTR_MAX : MDSTALL_OFFSET;
+            hardwire_zero_bits = 0x8 << 1;
+            ret = iopmp_probe_stall_by_md(&iopmp_ovr, &val_u64);
+            hardwire_addr = UINTPTR_MAX;
+            FAIL_IF(ret != IOPMP_ERR_ILLEGAL_VALUE);
+            /* The built-in resume works */
+            iopmp_ovr.ops_override = NULL;
+            FAIL_IF(iopmp_resume_transactions(&iopmp_ovr, true) != IOPMP_OK);
+            FAIL_IF(read_register(&iopmp_dev, MDSTALL_OFFSET, 4) != 0);
+        }
     }
     END_TEST();
 #endif
