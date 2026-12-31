@@ -123,7 +123,7 @@ struct iopmp_operations_override {
     /**
      * Get the values of entry[@index_start]~entry[@idx_start+@num_entry-1] to
      * given @entry_array from IOPMP instance. Set private_data to SRCMD_PERM(H)
-     * if SRCMD_FMT=2 and K=1.
+     * if SRCMD_FMT=2 and K=1, with 0 for RRIDs that do not exist.
      */
     void (*get_entries)(IOPMP_t *iopmp, struct iopmp_entry *entry_array,
                         uint32_t idx_start, uint32_t num_entry);

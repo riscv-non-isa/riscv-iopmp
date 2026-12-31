@@ -1062,7 +1062,8 @@ void generic_get_entries(IOPMP_t *iopmp, struct iopmp_entry *entry_array,
         entry_array[i].cfg = cfg;
         if ((idx_start + i) < num_perm) {
             entry_array[i].private_data =
-                read_srcmd_perm_64(iopmp, idx_start + i);
+                read_srcmd_perm_64(iopmp, idx_start + i) &
+                get_srcmd_perm_mask(iopmp);
         }
 
         e += IOPMP_ENTRY_STRIDE;

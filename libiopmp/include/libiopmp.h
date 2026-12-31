@@ -2554,8 +2554,9 @@ enum iopmp_error iopmp_get_entry_from_md(IOPMP_t *iopmp, uint32_t mdidx,
  *         of bounds
  *
  * \note private_data is set to SRCMD_PERM(H) of the MD that owns the entry if
- *       SRCMD_FMT=2 and K=1, or to 0 otherwise. prient_flag is set to
- *       IOPMP_PRIENT_ANY, as no register holds it
+ *       SRCMD_FMT=2 and K=1, or to 0 otherwise. The bits of RRIDs that do not
+ *       exist are 0. prient_flag is set to IOPMP_PRIENT_ANY, as no register
+ *       holds it
  */
 enum iopmp_error iopmp_get_entries(IOPMP_t *iopmp,
                                    struct iopmp_entry *entry_array,

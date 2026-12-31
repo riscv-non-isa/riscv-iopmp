@@ -409,6 +409,24 @@ void generic_enable(IOPMP_t *iopmp);
 void generic_get_and_clear_msi_werr(IOPMP_t *iopmp, bool *msi_werr);
 
 /**
+ * \brief Get the bits of SRCMD_PERM(H) that belong to existing RRIDs
+ *
+ * \param[in] iopmp             The IOPMP instance to be read
+ *
+ * \return The mask of {SRCMD_PERM(H) | SRCMD_PERM}
+ */
+static inline uint64_t get_srcmd_perm_mask(const IOPMP_t *iopmp)
+{
+    uint64_t mask = UINT64_MAX;
+
+    if (iopmp->rrid_num < IOPMP_MAX_RRID_SRCMD_FMT_2) {
+        mask = ((uint64_t)1 << (2U * (uint32_t)iopmp->rrid_num)) - 1U;
+    }
+
+    return mask;
+}
+
+/**
  * \brief Get the global entries from IOPMP
  *
  * \param[in] iopmp             The IOPMP instance to be read

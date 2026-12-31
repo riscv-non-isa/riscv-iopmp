@@ -1395,13 +1395,7 @@ static enum iopmp_error set_md_permission_multi_nocheck(
 /* Whether SRCMD_PERM(H) value @perm gives permissions only to existing RRIDs */
 static bool check_srcmd_perm_rrid(IOPMP_t *iopmp, uint64_t perm)
 {
-    uint64_t implemented = UINT64_MAX;
-
-    if (iopmp->rrid_num < IOPMP_MAX_RRID_SRCMD_FMT_2) {
-        implemented = ((uint64_t)1 << (2U * (uint32_t)iopmp->rrid_num)) - 1U;
-    }
-
-    return (perm & ~implemented) == 0U;
+    return (perm & ~get_srcmd_perm_mask(iopmp)) == 0U;
 }
 
 enum iopmp_error iopmp_set_md_permission_multi(IOPMP_t *iopmp, uint32_t mdidx,
