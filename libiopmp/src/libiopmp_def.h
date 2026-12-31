@@ -153,7 +153,10 @@ struct iopmp_operations_override {
     enum iopmp_error (*set_md_permission)(IOPMP_t *iopmp, uint32_t rrid,
                                           uint32_t mdidx, bool *r, bool *w);
 
-    /** Set multiple RRIDs' read, write and instruction permissions to MD */
+    /**
+     * Set multiple RRIDs' read, write and instruction permissions to MD. If
+     * SRCMD_PERM(H) is at another address, override get_entries as well.
+     */
     enum iopmp_error (*set_md_permission_multi)(IOPMP_t *iopmp, uint32_t mdidx,
                                                 IOPMP_SRCMD_PERM_CFG_t *cfg);
 
