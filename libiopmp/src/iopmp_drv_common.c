@@ -517,8 +517,11 @@ void detect_entry_addr_bits(IOPMP_t *iopmp)
         break;
     }
 
-    /* Every entry is locked or in use, so leave both values unknown (0) */
-    if (val == 0U) {
+    /*
+     * Leave both values unknown (0) if every entry is locked or in use, or if
+     * the granularity does not fit in 64 bits
+     */
+    if ((val << 2) == 0U) {
         iopmp->entry_addr_bits = 0U;
         iopmp->granularity = 0U;
     } else {

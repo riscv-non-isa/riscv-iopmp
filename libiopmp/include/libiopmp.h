@@ -679,7 +679,8 @@ static inline uintptr_t iopmp_get_base_addr_entry_array(IOPMP_t *iopmp)
  * \param[in] iopmp             The IOPMP instance to be got
  *
  * \return The granularity of the IOPMP, or 0 if iopmp_init() found every entry
- *         locked or in use and could not probe it
+ *         locked or in use and could not probe it, or if it does not fit in
+ *         64 bits
  */
 static inline uint64_t iopmp_get_granularity(IOPMP_t *iopmp)
 {
